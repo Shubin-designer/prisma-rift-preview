@@ -1,0 +1,15 @@
+node_modules/
+dist/
+/dist.zip
+.astro/
+.netlify/
+
+.DS_Store
+*.log
+
+.env
+.env.*
+!.env.example
+
+# Local Figma reference exports are not part of the website.
+.figma-*.png
