@@ -13,3 +13,15 @@ dist/
 
 # Local Figma reference exports are not part of the website.
 .figma-*.png
+.figma-export-integration/
+
+# Local design reviews and temporary exports are not part of the website.
+tmp/
+SEO-AUDIT.md
+/*-hero-mask.png
+/*-hero-mask.svg
+/*-hero-section.png
+
+# Keep the original Milford package archived; ignore its unpacked duplicates.
+font-licenses/milford_rwf/*.TTF
+font-licenses/milford_rwf/*.TXT

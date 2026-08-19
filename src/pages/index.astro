@@ -1,5 +1,44 @@
 ---
 import '../styles/global.css';
+import { siteConfig } from '../config/site';
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? new URL('https://prismarift.com'));
+const socialImageUrl = new URL(siteConfig.socialImagePath, canonicalUrl);
+const currentYear = new Date().getFullYear();
+const playUrl = '/play';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${canonicalUrl.href}#website`,
+      url: canonicalUrl.href,
+      name: siteConfig.name,
+      description: siteConfig.description,
+      inLanguage: siteConfig.language,
+    },
+    {
+      '@type': 'VideoGame',
+      '@id': `${canonicalUrl.href}#game`,
+      name: siteConfig.name,
+      url: canonicalUrl.href,
+      description: siteConfig.description,
+      image: socialImageUrl.href,
+      genre: ['Strategy', 'Card game'],
+      applicationCategory: 'Game',
+      inLanguage: siteConfig.language,
+      publisher: { '@id': `${canonicalUrl.href}#organization` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${canonicalUrl.href}#organization`,
+      name: siteConfig.publisher,
+      legalName: siteConfig.legalName,
+      url: canonicalUrl.href,
+      email: siteConfig.email,
+    },
+  ],
+};
 
 const arsenalRowSequences = [
   { direction: 1, images: [6, 13, 24, 19, 20, 21, 22, 23, 24, 11] },
@@ -13,24 +52,57 @@ const arsenalRowSequences = [
 const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
   direction,
   cards: images.map((imageIndex, cardIndex) => ({
-    src: `/images/arsenal-cards-v2/card-${String(imageIndex).padStart(2, '0')}.png`,
+    src: `/images/arsenal-cards/card-${String(imageIndex).padStart(2, '0')}.webp`,
     cardIndex,
   })),
 }));
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={siteConfig.language}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta
-      name="description"
-      content="Command a Champion, master your Chroma, and fight for the Prism Core."
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{siteConfig.title}</title>
+    <meta name="description" content={siteConfig.description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={canonicalUrl} />
+    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="author" href="/humans.txt" />
+    <link
+      rel="preload"
+      href="/fonts/milford-condensed-bold-italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
-    <title>Prisma Rift</title>
+    <link rel="preload" href="/fonts/TASAOrbiterDisplay-Regular.otf" as="font" type="font/otf" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:locale" content={siteConfig.locale} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={siteConfig.title} />
+    <meta property="og:description" content={siteConfig.description} />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="2048" />
+    <meta property="og:image:height" content="1152" />
+    <meta property="og:image:alt" content={siteConfig.socialImageAlt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={siteConfig.title} />
+    <meta name="twitter:description" content={siteConfig.description} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={siteConfig.socialImageAlt} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <svg class="shape-definitions" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
         <clipPath id="hero-front-rounded-mask" clipPathUnits="objectBoundingBox">
@@ -39,44 +111,81 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         <clipPath id="hero-back-rounded-mask" clipPathUnits="objectBoundingBox">
           <path d="M 0.012 0 Q 0 0 0 0.018 L 0 0.982 Q 0 1 0.012 1 L 0.259 1 Q 0.2712 1 0.282 0.994 L 0.338 0.963 Q 0.3481 0.957 0.36 0.957 L 0.632 0.957 Q 0.6442 0.957 0.655 0.962 L 0.729 0.994 Q 0.7404 1 0.752 1 L 0.988 1 Q 1 1 1 0.982 L 1 0.018 Q 1 0 0.988 0 Z" />
         </clipPath>
+        <clipPath id="hero-front-mobile-mask" clipPathUnits="objectBoundingBox">
+          <path d="M 0 0.02 Q 0 0 0.02 0 L 0.36 0 Q 0.375 0 0.388 0.012 L 0.426 0.048 Q 0.437 0.058 0.452 0.058 L 0.548 0.058 Q 0.563 0.058 0.574 0.048 L 0.612 0.012 Q 0.625 0 0.64 0 L 0.98 0 Q 1 0 1 0.02 L 1 0.93 Q 1 0.95 0.98 0.95 L 0.83 0.95 Q 0.812 0.95 0.801 0.965 L 0.78 0.993 Q 0.773 1 0.758 1 L 0.262 1 Q 0.247 1 0.237 0.99 L 0.205 0.962 Q 0.193 0.95 0.176 0.95 L 0.02 0.95 Q 0 0.95 0 0.93 Z" />
+        </clipPath>
+        <clipPath id="play-card-mobile-body-mask" clipPathUnits="objectBoundingBox">
+          <path d="M 0 0.02 Q 0 0 0.02 0 L 0.36 0 Q 0.38 0 0.395 0.012 L 0.51 0.15 Q 0.525 0.18 0.56 0.18 L 0.98 0.18 Q 1 0.18 1 0.2 L 1 0.98 Q 1 1 0.98 1 L 0.75 1 Q 0.73 1 0.715 0.985 L 0.65 0.92 Q 0.635 0.9 0.61 0.9 L 0.39 0.9 Q 0.365 0.9 0.35 0.92 L 0.29 0.985 Q 0.275 1 0.25 1 L 0.02 1 Q 0 1 0 0.98 Z" />
+        </clipPath>
+        <clipPath id="mastery-front-mobile-mask" clipPathUnits="objectBoundingBox">
+          <path d="M 0 0.02 Q 0 0 0.02 0 L 0.13 0 Q 0.145 0 0.16 0.012 L 0.19 0.05 Q 0.2 0.062 0.22 0.062 L 0.98 0.062 Q 1 0.062 1 0.082 L 1 0.9 Q 1 0.92 0.98 0.92 L 0.84 0.92 Q 0.82 0.92 0.805 0.935 L 0.75 0.99 Q 0.74 1 0.72 1 L 0.02 1 Q 0 1 0 0.98 Z" />
+        </clipPath>
       </defs>
     </svg>
 
-    <button class="menu-button" type="button" aria-label="Open menu">
+    <button
+      class="menu-button"
+      type="button"
+      aria-label="Open menu"
+      aria-controls="site-menu"
+      aria-expanded="false"
+      data-menu-toggle
+    >
       <span></span>
       <span></span>
       <span></span>
     </button>
 
-    <a class="corner-cta" href="#play"><span>Play now</span></a>
+    <a class="corner-cta" href={playUrl}><span>Play now</span></a>
 
+    <div class="site-menu-overlay" aria-hidden="true" data-menu-overlay></div>
+    <aside
+      id="site-menu"
+      class="site-menu"
+      aria-label="Site navigation"
+      aria-hidden="true"
+      data-site-menu
+    >
+      <nav class="site-menu__nav" aria-label="Main navigation">
+        <a href="#game">How it plays</a>
+        <a href="#chromas">The four Chromas</a>
+        <a href="#arsenal">Build your Arsenal</a>
+        <a href="#rift-open">The Rift is open</a>
+        <a href="#game-modes">Master the Rift</a>
+        <a href="#discover-aethra">Discover Aethra</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="site-menu__play" href={playUrl}><span>Play now</span></a>
+    </aside>
+
+    <div class="site-shell" data-site-shell>
     <div class="site-stage" data-site-stage>
-    <main>
+    <main id="main-content">
       <section class="screen-one">
         <div class="hero" aria-labelledby="hero-title" data-hero-shape>
           <div class="hero__rotator">
             <div class="hero__face hero__face--front">
               <div class="hero__scene">
-                <img class="hero__background" src="/images/hero-bg.webp" alt="" />
+                <img class="hero__background" src="/images/hero-bg.webp" alt="" width="2048" height="1152" fetchpriority="high" decoding="async" />
                 <div class="hero__shade" aria-hidden="true"></div>
-                <img class="hero__platform" src="/images/hero-platform.webp" alt="" />
+                <img class="hero__platform" src="/images/hero-platform.webp" alt="" width="2048" height="374" decoding="async" />
 
-                <img class="hero__character hero__character--one" src="/images/hero-1.webp" alt="" />
-                <img class="hero__character hero__character--two" src="/images/hero-2.webp" alt="" />
-                <img class="hero__shadow" src="/images/hero-3-shadow.webp" alt="" />
-                <img class="hero__character hero__character--three" src="/images/hero-3.webp" alt="" />
-                <img class="hero__character hero__character--four" src="/images/hero-4.webp" alt="" />
+                <img class="hero__character hero__character--one" src="/images/hero-1.webp" alt="" width="423" height="739" decoding="async" />
+                <img class="hero__character hero__character--two" src="/images/hero-2.webp" alt="" width="677" height="814" decoding="async" />
+                <img class="hero__shadow" src="/images/hero-3-shadow.webp" alt="" width="287" height="115" decoding="async" />
+                <img class="hero__character hero__character--three" src="/images/hero-3.webp" alt="" width="480" height="500" decoding="async" />
+                <img class="hero__character hero__character--four" src="/images/hero-4.webp" alt="" width="357" height="737" decoding="async" />
               </div>
             </div>
 
             <article class="hero__face hero__face--back" aria-label="Command your deck">
               <div class="hero-back__image-wrap">
-                <img src="/images/card-2.webp" alt="A tactical card battlefield above the clouds" />
+                <img src="/images/card-2.webp" alt="A tactical card battlefield above the clouds" width="520" height="635" decoding="async" />
               </div>
               <div class="hero-back__body"></div>
               <div class="hero-back__copy">
                 <h3>Command your&nbsp;deck</h3>
-                <p>Pick one of four Chromas. Every Champion brings a&nbsp;unique power, personality, and playstyle.</p>
+                <p>Play units, spells, and relics to seize the board and out-think your rival.</p>
               </div>
             </article>
 
@@ -88,10 +197,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                   data-chroma-slide="0"
                   aria-hidden="false"
                 >
-                  <img class="chroma-slide__background" src="/images/chroma-volt-bg.png" alt="" />
+                  <img class="chroma-slide__background" src="/images/chroma-volt-bg.png" alt="" width="1860" height="1020" decoding="async" />
                   <div class="chroma-slide__arena" aria-hidden="true"></div>
                   <div class="chroma-slide__glow" aria-hidden="true"></div>
-                  <img class="chroma-slide__hero" src="/images/chroma-volt-hero.png" alt="Volt Dynasty Champion" />
+                  <img class="chroma-slide__hero" src="/images/chroma-volt-hero-v2.webp" alt="Volt Dynasty Champion" width="1050" height="1275" decoding="async" />
                 </div>
 
                 <div
@@ -100,10 +209,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                   data-chroma-slide="1"
                   aria-hidden="true"
                 >
-                  <img class="chroma-slide__background" src="/images/chroma-ember-bg.png" alt="" />
+                  <img class="chroma-slide__background" src="/images/chroma-ember-bg.png" alt="" width="1669" height="1020" decoding="async" />
                   <div class="chroma-slide__arena" aria-hidden="true"></div>
                   <div class="chroma-slide__glow" aria-hidden="true"></div>
-                  <img class="chroma-slide__hero" src="/images/chroma-ember-hero.png" alt="Ember Legion Champion" />
+                  <img class="chroma-slide__hero" src="/images/chroma-ember-hero-v2.webp" alt="Ember Legion Champion" width="1050" height="1676" decoding="async" />
                 </div>
 
                 <div
@@ -112,10 +221,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                   data-chroma-slide="2"
                   aria-hidden="true"
                 >
-                  <img class="chroma-slide__background" src="/images/chroma-nova-bg.png" alt="" />
+                  <img class="chroma-slide__background" src="/images/chroma-nova-bg.png" alt="" width="1860" height="1020" decoding="async" />
                   <div class="chroma-slide__arena" aria-hidden="true"></div>
                   <div class="chroma-slide__glow" aria-hidden="true"></div>
-                  <img class="chroma-slide__hero" src="/images/chroma-nova-hero.png" alt="Nova Conclave Champion" />
+                  <img class="chroma-slide__hero" src="/images/chroma-nova-hero-v2.webp" alt="Nova Conclave Champion" width="1050" height="1431" decoding="async" />
                 </div>
 
                 <div
@@ -124,10 +233,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                   data-chroma-slide="3"
                   aria-hidden="true"
                 >
-                  <img class="chroma-slide__background" src="/images/chroma-static-bg.png" alt="" />
+                  <img class="chroma-slide__background" src="/images/chroma-static-bg.png" alt="" width="1860" height="1020" decoding="async" />
                   <div class="chroma-slide__arena" aria-hidden="true"></div>
                   <div class="chroma-slide__glow" aria-hidden="true"></div>
-                  <img class="chroma-slide__hero" src="/images/chroma-static-hero.png" alt="Static Choir Champion" />
+                  <img class="chroma-slide__hero" src="/images/chroma-static-hero-v2.webp" alt="Static Choir Champion" width="1050" height="1387" decoding="async" />
                 </div>
 
                 <div class="chromas__shade" aria-hidden="true"></div>
@@ -143,19 +252,19 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
                   <div class="chroma-copy chroma-copy--volt is-active" data-chroma-copy="0">
                     <h3 data-chroma-copy-reveal>Volt Dynasty</h3>
-                    <p data-chroma-copy-reveal>Riders, mechanics, and hackers who channel their Chroma through racing mechs, combat drones, and relentless momentum.</p>
+                    <p data-chroma-copy-reveal>Riders, mechanics, and hackers who channel their Chroma through racing mechs, combat drones, and relentless momentum. Outrun the Rift — never stop moving.</p>
                   </div>
                   <div class="chroma-copy chroma-copy--ember" data-chroma-copy="1" aria-hidden="true">
                     <h3 data-chroma-copy-reveal>Ember Legion</h3>
-                    <p data-chroma-copy-reveal>Riders, mechanics, and hackers who channel their Chroma through racing mechs, combat drones, and relentless momentum.</p>
+                    <p data-chroma-copy-reveal>Gladiators, warlords, and forge-smiths who burn their Chroma into molten weapons and siege-beasts. Break the line first; let the ash settle later.</p>
                   </div>
                   <div class="chroma-copy chroma-copy--nova" data-chroma-copy="2" aria-hidden="true">
                     <h3 data-chroma-copy-reveal>Nova Conclave</h3>
-                    <p data-chroma-copy-reveal>Riders, mechanics, and hackers who channel their Chroma through racing mechs, combat drones, and relentless momentum.</p>
+                    <p data-chroma-copy-reveal>Monks, star-seers, and astromancers who bend their Chroma into gravity, prophecy, and the slow, certain power of the cosmos. See the duel before it happens.</p>
                   </div>
                   <div class="chroma-copy chroma-copy--static" data-chroma-copy="3" aria-hidden="true">
                     <h3 data-chroma-copy-reveal>Static Choir</h3>
-                    <p data-chroma-copy-reveal>Riders, mechanics, and hackers who channel their Chroma through racing mechs, combat drones, and relentless momentum.</p>
+                    <p data-chroma-copy-reveal>Assassins, heretics, and void-singers who twist their Chroma into shadow and silence. Strike between heartbeats — and be gone before the echo fades.</p>
                   </div>
 
                   <div class="chroma-tabs" role="tablist" aria-label="Choose a Chroma">
@@ -168,7 +277,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                       aria-label="Volt Dynasty"
                       data-chroma-tab="0"
                     >
-                      <img src="/images/chroma-volt-tab.png" alt="" />
+                      <img src="/images/chroma-volt-tab.png" alt="" width="60" height="60" decoding="async" />
                     </button>
                     <button
                       class="chroma-tab"
@@ -180,7 +289,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                       tabindex="-1"
                       data-chroma-tab="1"
                     >
-                      <img src="/images/chroma-ember-tab.png" alt="" />
+                      <img src="/images/chroma-ember-tab.png" alt="" width="60" height="61" decoding="async" />
                     </button>
                     <button
                       class="chroma-tab"
@@ -192,7 +301,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                       tabindex="-1"
                       data-chroma-tab="2"
                     >
-                      <img src="/images/chroma-nova-tab.png" alt="" />
+                      <img src="/images/chroma-nova-tab.png" alt="" width="60" height="60" decoding="async" />
                     </button>
                     <button
                       class="chroma-tab"
@@ -204,7 +313,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                       tabindex="-1"
                       data-chroma-tab="3"
                     >
-                      <img src="/images/chroma-static-tab.png" alt="" />
+                      <img src="/images/chroma-static-tab.png" alt="" width="60" height="60" decoding="async" />
                     </button>
                   </div>
                 </div>
@@ -216,20 +325,21 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
         <div class="hero-copy" data-hero-copy>
           <h1 id="hero-title">
-            <span>The world broke into four.</span>
+            <span>The world broke into&nbsp;four.</span>
             <span>Choose what it becomes!</span>
           </h1>
           <p>
             Command a Champion, master your Chroma, and fight for the Prism Core<br />
             in a tactical 1v1 card battler.
           </p>
-          <a id="play" class="primary-cta" href="#game"><span>Play now</span></a>
+          <a id="play" class="primary-cta" href={playUrl}><span>Play now</span></a>
         </div>
 
       </section>
 
-      <section class="how-it-plays" aria-labelledby="how-it-plays-title">
+      <section id="game" class="how-it-plays" aria-labelledby="how-it-plays-title">
         <div class="how-it-plays__stage" data-second-stage>
+          <div class="how-it-plays__canvas" data-second-canvas>
           <header class="how-it-plays__header">
             <p class="how-it-plays__eyebrow"><span data-second-reveal>How it plays</span></p>
             <h2 id="how-it-plays-title"><span data-second-reveal>Duel on the Rift</span></h2>
@@ -242,71 +352,131 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           <div class="play-cards">
             <article class="play-card play-card--champion">
               <div class="play-card__image-wrap">
-                <img src="/images/how-it-plays-champion.png" alt="A Champion standing at the portal" />
+                <img src="/images/how-it-plays-champion.png" alt="A Champion standing at the portal" width="520" height="484" decoding="async" />
               </div>
               <div class="play-card__body"></div>
               <div class="play-card__copy">
                 <h3>Choose the&nbsp;Champion</h3>
-                <p>Pick one of four Chromas. Every Champion brings a&nbsp;unique power, personality, and playstyle.</p>
+                <p>Pick your Chroma and the hero who wields it — each with a power, personality, and playstyle all their own.</p>
               </div>
             </article>
 
             <article class="play-card play-card--deck">
               <div class="play-card__image-wrap">
-                <img src="/images/card-2.webp" alt="A tactical card battlefield above the clouds" />
+                <img src="/images/card-2.webp" alt="A tactical card battlefield above the clouds" width="520" height="635" decoding="async" />
               </div>
               <div class="play-card__body"></div>
               <div class="play-card__copy">
                 <h3>Command your&nbsp;deck</h3>
-                <p>Pick one of four Chromas. Every Champion brings a&nbsp;unique power, personality, and playstyle.</p>
+                <p>Play units, spells, and relics to seize the board and out-think your rival.</p>
               </div>
             </article>
 
             <article class="play-card play-card--core">
               <div class="play-card__image-wrap">
-                <img src="/images/how-it-plays-core.png" alt="The Prism Core surrounded by four beams" />
+                <img src="/images/how-it-plays-core.png" alt="The Prism Core surrounded by four beams" width="520" height="482" decoding="async" />
               </div>
               <div class="play-card__body"></div>
               <div class="play-card__copy">
-                <h3>Claim the core</h3>
-                <p>Outplay your rival, secure the shards, and decide which Chroma will reshape Aethra.</p>
+                <h3>Claim<br />Victory</h3>
+                <p>Outplay your rival, break their Champion, and decide which Chroma reshapes Aethra.</p>
               </div>
             </article>
+          </div>
           </div>
         </div>
       </section>
 
-      <section class="chromas" aria-labelledby="chromas-title"></section>
+      <section id="chromas" class="chromas" aria-labelledby="chromas-title"></section>
 
-      <section class="rift-cta" aria-labelledby="rift-cta-title">
+      <section id="rift-open" class="rift-cta" aria-labelledby="rift-cta-title">
         <div class="rift-cta__stage" data-rift-cta-stage>
           <div class="rift-cta__content">
             <p class="rift-cta__eyebrow" data-rift-reveal>The Rift is open</p>
             <h2 id="rift-cta-title">
               <span data-rift-reveal>Countless choices.</span>
               <span data-rift-reveal>Two Champions.</span>
-              <span data-rift-reveal>One Rift—one world to remake.</span>
+              <span data-rift-reveal>One Rift—one world to&nbsp;remake.</span>
             </h2>
             <p class="rift-cta__subtitle" data-rift-reveal>
               Every duel brings the Prism Core closer to a new future. Make it yours.
             </p>
-            <a class="rift-cta__button" href="#join" data-rift-button-reveal><span>Join now</span></a>
+            <a class="rift-cta__button" href={playUrl} data-rift-button-reveal><span>Join now</span></a>
           </div>
         </div>
       </section>
 
-      <section class="rift-mastery" aria-labelledby="rift-mastery-title" data-mastery-tabs>
+      <section class="card-purpose" aria-labelledby="card-purpose-title" data-card-purpose>
+        <div class="card-purpose__stage">
+        <div class="card-purpose__panel" data-card-purpose-panel>
+        <div class="card-purpose__canvas" data-card-purpose-canvas>
+          <header class="card-purpose__header">
+            <p data-card-purpose-reveal>Collect your Chroma</p>
+            <h2 id="card-purpose-title" data-card-purpose-reveal>Every card has a&nbsp;purpose</h2>
+            <p class="card-purpose__intro" data-card-purpose-reveal>
+              Open packs, chase rare pulls, and build a collection where nothing is filler. Every card carries a
+              role, an identity, and a Chroma of its own.
+            </p>
+          </header>
+
+          <div class="card-purpose__showcase" aria-label="Three Prisma Rift cards and five Chroma boxes">
+            <figure class="card-purpose__card card-purpose__card--left">
+              <img
+                src="/images/card-purpose/card-1.webp"
+                alt="Ilyra spell card from the Nova Conclave"
+                width="461"
+                height="648"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure class="card-purpose__card card-purpose__card--center">
+              <img
+                src="/images/card-purpose/card-2.webp"
+                alt="Varek fighter card from the Volt Dynasty"
+                width="461"
+                height="648"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure class="card-purpose__card card-purpose__card--right">
+              <img
+                src="/images/card-purpose/card-3.webp"
+                alt="Raska fighter card from the Ember Legion"
+                width="461"
+                height="648"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+
+            <div class="card-purpose__boxes" aria-hidden="true">
+              <span class="card-purpose__box-shadow"></span>
+              <img class="card-purpose__box card-purpose__box--blue" src="/images/card-purpose/blue.webp" alt="" />
+              <img class="card-purpose__box card-purpose__box--green" src="/images/card-purpose/green.webp" alt="" />
+              <img class="card-purpose__box card-purpose__box--yellow" src="/images/card-purpose/yellow.webp" alt="" />
+              <img class="card-purpose__box card-purpose__box--purple" src="/images/card-purpose/purple.webp" alt="" />
+              <img class="card-purpose__box card-purpose__box--red" src="/images/card-purpose/red-open.webp" alt="" />
+            </div>
+          </div>
+        </div>
+        </div>
+        </div>
+      </section>
+
+      <section id="game-modes" class="rift-mastery" aria-labelledby="rift-mastery-title" data-mastery-tabs>
         <div class="rift-mastery__stage" data-mastery-stage>
           <div class="rift-mastery__canvas">
           <header class="rift-mastery__header">
-            <p data-mastery-reveal>Master the Rift</p>
+            <p data-mastery-reveal>Game Modes</p>
             <h2 id="rift-mastery-title">
               <span data-mastery-reveal>Every match has</span>
               <span data-mastery-reveal>another layer</span>
             </h2>
             <p class="rift-mastery__intro">
-              <span data-mastery-reveal>Champions, cards, and shifting arenas create a new tactical challenge every time</span>
-              <span data-mastery-reveal>you enter the Rift.</span>
+              <span data-mastery-reveal>Three ways into the Rift — duel rivals, sharpen your decks,</span>
+              <span data-mastery-reveal>or descend into the deep.</span>
             </p>
           </header>
 
@@ -325,7 +495,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               data-mastery-panel="0"
             >
               <div class="mastery-panel__mask">
-                <img class="mastery-panel__arena" src="/images/master-rift-arena.png" alt="A shattered Rift arena floating above the clouds" />
+                <img class="mastery-panel__arena" src="/images/master-rift-arena.png" alt="A shattered Rift arena floating above the clouds" width="1300" height="704" decoding="async" />
               </div>
               <div class="mastery-panel__overflow-layer" aria-hidden="true"></div>
             </article>
@@ -339,9 +509,16 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               data-mastery-panel="1"
             >
               <div class="mastery-panel__mask">
-                <div class="mastery-panel__placeholder">Champions</div>
+                <img
+                  class="mastery-panel__arena"
+                  src="/images/game-mode-practise.webp"
+                  alt="A Champion practising combat against magical training opponents"
+                  width="1448"
+                  height="1086"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
-              <!-- Future Champion artwork belongs here so it can extend beyond the mask. -->
               <div class="mastery-panel__overflow-layer" aria-hidden="true"></div>
             </article>
 
@@ -354,9 +531,16 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               data-mastery-panel="2"
             >
               <div class="mastery-panel__mask">
-                <div class="mastery-panel__placeholder">Weapons</div>
+                <img
+                  class="mastery-panel__arena"
+                  src="/images/game-mode-dungeon.webp"
+                  alt="A Champion descending into a dark Rift dungeon"
+                  width="1448"
+                  height="1086"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
-              <!-- Future Weapon artwork belongs here so it can extend beyond the mask. -->
               <div class="mastery-panel__overflow-layer" aria-hidden="true"></div>
             </article>
                 </div>
@@ -365,16 +549,32 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               <div class="mastery-shape__face mastery-shape__face--back" data-mastery-gallery-face>
                 <div class="mastery-shape__back-canvas">
                 <figure class="inside-rift__slide is-active" data-inside-rift-slide="0" aria-hidden="false">
-                  <img src="/images/inside-rift-01.png" alt="Two Champions clashing inside the Rift" />
+                  <img src="/images/inside-rift/the-ashen-reach.webp" alt="The volcanic Ashen Reach of the Ember Legion" width="1672" height="941" decoding="async" />
+                  <figcaption class="inside-rift__caption">
+                    <h3>The Ashen Reach</h3>
+                    <p>A shard that never stopped burning. Rivers of lava carve between shattered colosseums, and the air tastes of ash and iron. Here strength is the only currency and the arena the only court. This scorched reach is the home of the Ember Legion.</p>
+                  </figcaption>
                 </figure>
                 <figure class="inside-rift__slide" data-inside-rift-slide="1" aria-hidden="true">
-                  <img src="/images/chroma-volt-bg.png" alt="Temporary Volt Dynasty environment" />
+                  <img src="/images/inside-rift/the-chrome-coast.webp" alt="The Chrome Coast of the Volt Dynasty" width="1672" height="941" decoding="async" />
+                  <figcaption class="inside-rift__caption">
+                    <h3>The Chrome Coast</h3>
+                    <p>The brightest shard of the new world — a sunlit sprawl of floating docks, race-tracks, and humming spires. Drones streak between towers and mechs roar along the coast, rebuilt faster than the world could fall. This restless, glittering reach belongs to the Volt Dynasty.</p>
+                  </figcaption>
                 </figure>
                 <figure class="inside-rift__slide" data-inside-rift-slide="2" aria-hidden="true">
-                  <img src="/images/chroma-ember-bg.png" alt="Temporary Ember Legion environment" />
+                  <img src="/images/inside-rift/the-celestium.webp" alt="The celestial home of the Nova Conclave" width="1672" height="941" decoding="async" />
+                  <figcaption class="inside-rift__caption">
+                    <h3>The Celestium</h3>
+                    <p>Highest of all the shards, adrift above the cloud-sea in endless dusk. Ringed by slow-turning orbs and star-charts written in light, it is a place of silence, study, and prophecy. From this celestial vault, the Nova Conclave watches the Rift and waits.</p>
+                  </figcaption>
                 </figure>
                 <figure class="inside-rift__slide" data-inside-rift-slide="3" aria-hidden="true">
-                  <img src="/images/chroma-static-bg.png" alt="Temporary Static Choir environment" />
+                  <img src="/images/inside-rift/the-voidmarch.webp" alt="The lightless Voidmarch of the Static Choir" width="1672" height="941" decoding="async" />
+                  <figcaption class="inside-rift__caption">
+                    <h3>The Voidmarch</h3>
+                    <p>Not a shard at all, but the dead space between them — where light bends, sound dies, and drifting ruins never see the sun. Few enter the Hollow; fewer return. In its silence dwells the Static Choir — and it is always listening.</p>
+                  </figcaption>
                 </figure>
                 </div>
               </div>
@@ -382,7 +582,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           </div>
 
           <div class="mastery-details">
-            <div class="mastery-tabs" role="tablist" aria-label="Rift layers">
+            <div class="mastery-tabs" role="tablist" aria-label="Game modes">
               <button
                 id="mastery-tab-arenas"
                 class="mastery-tab is-active"
@@ -391,7 +591,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                 aria-selected="true"
                 aria-controls="mastery-panel-arenas"
                 data-mastery-tab="0"
-              >Arenas</button>
+              >PvP Battle</button>
               <button
                 id="mastery-tab-champions"
                 class="mastery-tab"
@@ -401,7 +601,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                 aria-controls="mastery-panel-champions"
                 tabindex="-1"
                 data-mastery-tab="1"
-              >Champions</button>
+              >Practise</button>
               <button
                 id="mastery-tab-weapons"
                 class="mastery-tab"
@@ -411,23 +611,20 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                 aria-controls="mastery-panel-weapons"
                 tabindex="-1"
                 data-mastery-tab="2"
-              >Weapons</button>
+              >Dungeon <span class="mastery-tab__badge">Coming soon</span></button>
             </div>
 
             <div class="mastery-copy is-active" data-mastery-copy="0">
-              <h3>Shattered rift arenas</h3>
-              <p>Battle across floating islands transformed by the four Chromas.</p>
-              <p>Every arena creates new threats, routes, and opportunities.</p>
+              <h3>Ranked rift duels</h3>
+              <p>Face real Champions in 1v1. Read your rival, shatter their Chroma, and climb the Rift ladder.</p>
             </div>
             <div class="mastery-copy" data-mastery-copy="1" aria-hidden="true">
-              <h3>Choose your Champion</h3>
-              <p>Each Champion brings a distinct power, personality, and tactical approach.</p>
-              <p>Champion artwork will be added as a separate layer beyond the mask.</p>
+              <h3>Train before you fight</h3>
+              <p>Battle computer-controlled rivals at your own pace. Trial new Chromas, drill your combos, and learn the Rift before your rank is on the line.</p>
             </div>
             <div class="mastery-copy" data-mastery-copy="2" aria-hidden="true">
-              <h3>Master your weapons</h3>
-              <p>Build an arsenal that supports your Chroma and changes how every duel unfolds.</p>
-              <p>Weapon artwork will be added as a separate layer beyond the mask.</p>
+              <h3>Descend into the deep</h3>
+              <p>Fight through the fractured depths of Aethra — waves of Rift-warped foes, rare relics, and a run that tests how far your Chroma can carry you.</p>
             </div>
           </div>
           </div>
@@ -435,13 +632,13 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         </div>
       </section>
 
-      <section class="inside-rift" aria-labelledby="inside-rift-title" data-inside-rift-slider>
+      <section id="discover-aethra" class="inside-rift" aria-labelledby="inside-rift-title" data-inside-rift-slider>
         <div class="inside-rift__header-anchor" data-inside-rift-header-anchor aria-hidden="true"></div>
         <header class="inside-rift__header" data-inside-rift-header data-inside-rift-ui>
           <p data-inside-rift-reveal>Discover Aethra</p>
           <h2 id="inside-rift-title" data-inside-rift-reveal>Inside the Rift</h2>
           <p class="inside-rift__intro" data-inside-rift-reveal>
-            Explore the Champions, factions, arenas, and fractured beauty of Aethra.
+            One world, shattered into four Chromas — each fighting to decide what Aethra becomes. Meet them.
           </p>
         </header>
 
@@ -462,13 +659,13 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         </div>
       </section>
 
-      <section class="faq" aria-labelledby="faq-title" data-faq data-standard-reveal-section>
+      <section id="faq" class="faq" aria-labelledby="faq-title" data-faq data-standard-reveal-section>
         <div class="faq__stage">
+          <div class="faq__scene" data-faq-scene>
           <header class="faq__header">
             <p data-standard-reveal>FAQ</p>
             <h2 id="faq-title">
-              <span data-standard-reveal>Questions before you</span>
-              <span data-standard-reveal>enter?</span>
+              <span data-standard-reveal>Questions before you&nbsp;enter?</span>
             </h2>
             <p class="faq__intro" data-standard-reveal>Everything you need to know before your first duel.</p>
           </header>
@@ -476,7 +673,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           <div class="faq__content" data-faq-content>
             <aside class="faq__support">
               <p>Couldn't find an answer to your question?</p>
-              <a href="#support">Contact support</a>
+              <a href={`mailto:${siteConfig.email}`}>Contact support</a>
             </aside>
 
             <div class="faq__accordion">
@@ -531,10 +728,11 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             </article>
             </div>
           </div>
+          </div>
         </div>
       </section>
 
-      <section class="arsenal" aria-labelledby="arsenal-title" data-arsenal>
+      <section id="arsenal" class="arsenal" aria-labelledby="arsenal-title" data-arsenal>
         <div class="arsenal__sticky">
           <div class="arsenal__frame">
             <div class="arsenal__perspective" aria-hidden="true">
@@ -549,7 +747,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                       <figure class="arsenal-card" data-arsenal-card data-card-index={cardIndex}>
                         <div class="arsenal-card__rotator">
                           <div class="arsenal-card__face">
-                            <img src={src} alt="" loading="lazy" decoding="async" />
+                        <img src={src} alt="" width="355" height="532" loading="lazy" decoding="async" fetchpriority="low" />
                           </div>
                         </div>
                       </figure>
@@ -565,8 +763,8 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             <header class="arsenal__copy" data-arsenal-copy>
               <p data-arsenal-reveal>Build your arsenal</p>
               <h2 id="arsenal-title">
-                <span data-arsenal-reveal>A growing card pool.</span>
-                <span data-arsenal-reveal>Countless ways to win.</span>
+                <span data-arsenal-reveal>A growing card&nbsp;pool.</span>
+                <span data-arsenal-reveal>Countless ways to&nbsp;win.</span>
               </h2>
               <p class="arsenal__intro" data-arsenal-reveal>
                 Collect units, abilities, and relics from across the four Chromas. Discover new synergies,
@@ -578,9 +776,9 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
       </section>
     </main>
 
-    <footer class="site-footer" data-standard-reveal-section>
+    <footer id="join" class="site-footer" data-standard-reveal-section>
       <svg
-        class="site-footer__panel"
+        class="site-footer__panel site-footer__panel--desktop"
         viewBox="0 0 1850 468"
         preserveAspectRatio="none"
         aria-hidden="true"
@@ -589,190 +787,43 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         <path d="M 0 78 Q 0 56 22 56 L 102 56 Q 120 56 136 48 L 219 8 Q 235 0 253 0 L 1597 0 Q 1615 0 1631 8 L 1714 48 Q 1730 56 1748 56 L 1828 56 Q 1850 56 1850 78 L 1850 446 Q 1850 468 1828 468 L 1163 468 Q 1143 468 1125 458 L 1066 426 Q 1050 417 1032 417 L 820 417 Q 802 417 786 426 L 725 459 Q 707 468 687 468 L 22 468 Q 0 468 0 446 Z" />
       </svg>
 
+      <svg
+        class="site-footer__panel site-footer__panel--tablet"
+        viewBox="0 0 728 600"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M42.7708 24.5483H20C8.9543 24.5483 0 33.5027 0 44.5483V580C0 591.046 8.95428 600 20 600H271.295C275.546 600 279.686 598.646 283.115 596.133L309.692 576.662C313.121 574.15 317.261 572.795 321.512 572.795H406.488C410.739 572.795 414.879 574.15 418.308 576.662L444.885 596.133C448.314 598.646 452.454 600 456.705 600H708C719.046 600 728 591.046 728 580V44.5483C728 33.5027 719.046 24.5483 708 24.5483H685.229C681.889 24.5483 678.603 23.7119 675.669 22.1154L639.502 2.43292C636.569 0.836426 633.282 0 629.942 0H98.058C94.7181 0 91.4313 0.836426 88.4977 2.43292L52.3311 22.1154C49.3975 23.7119 46.1107 24.5483 42.7708 24.5483Z" />
+      </svg>
+
       <div class="site-footer__cta">
-        <h2 data-standard-reveal>The spectrum is waiting</h2>
-        <p data-standard-reveal>Choose your Chroma. Claim the Core. Shape what Aethra becomes.</p>
-        <a href="#join"><span>Join now</span></a>
+        <h2 data-standard-reveal>The spectrum is&nbsp;waiting</h2>
+        <p data-standard-reveal>Choose your Chroma. Win the Rift. Shape what Aethra becomes.</p>
+        <a href={playUrl}><span>Join now</span></a>
       </div>
 
       <nav class="site-footer__nav" aria-label="Legal and support links">
-        <a href="#privacy">Privacy policy</a>
-        <a href="#cookies">Cookie policy</a>
-        <a href="#refunds">Refund policy</a>
+        <span aria-disabled="true">Privacy policy</span>
+        <span aria-disabled="true">Cookie policy</span>
+        <span aria-disabled="true">Refund policy</span>
         <a href="#faq-title">FAQ</a>
-        <a id="support" href="#support">Support</a>
+        <a id="support" href={`mailto:${siteConfig.email}`}>Support</a>
       </nav>
 
       <div class="site-footer__legal">
-        <p>For business inquiries contact: info@guardiansofchain.com</p>
-        <p>Our Website is owned and operated by: NUOPLAYM LIMITED, company number 15858142, registered address 7 Bell Yard, London, England, WC2A 2JR © Copyright 2025 Guardians of Chain</p>
+        <p>For business inquiries contact: <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></p>
+        <p>Our Website is owned and operated by: NUOPLAYM LIMITED, company number 15858142, registered address 7 Bell Yard, London, England, WC2A 2JR © Copyright {currentYear} Guardians of Chain</p>
         <p>NUOPLAYM LIMITED is entitled to provide its products and services within United Kingdom.</p>
-        <p>Within EEA our products and services distributed by: NEONVERSE OÜ, company number 17108776, registered adress at Harju maakond, Tallinn, Haabersti linnaosa, Paldiski mnt 199a, 13517</p>
-        <img src="/images/payment-methods.png" alt="Supported payment methods" />
+        <p>Within EEA our products and services distributed by: NEONVERSE OÜ, company number 17108776, registered address at Harju maakond, Tallinn, Haabersti linnaosa, Paldiski mnt 199a, 13517</p>
+        <img src="/images/payment-methods.png" alt="Supported payment methods" width="502" height="40" loading="lazy" decoding="async" />
       </div>
     </footer>
     </div>
+    </div>
 
     <script>
-      const slider = document.querySelector('[data-chroma-slider]');
-
-      if (slider) {
-        const slides = [...slider.querySelectorAll('[data-chroma-slide]')];
-        const copies = [...slider.querySelectorAll('[data-chroma-copy]')];
-        const tabs = [...slider.querySelectorAll('[data-chroma-tab]')];
-
-        const activateSlide = (index, moveFocus = false) => {
-          slides.forEach((slide, slideIndex) => {
-            const isActive = slideIndex === index;
-            slide.classList.toggle('is-active', isActive);
-            slide.setAttribute('aria-hidden', String(!isActive));
-          });
-
-          copies.forEach((copy, copyIndex) => {
-            const isActive = copyIndex === index;
-            copy.classList.toggle('is-active', isActive);
-            copy.setAttribute('aria-hidden', String(!isActive));
-          });
-
-          tabs.forEach((tab, tabIndex) => {
-            const isActive = tabIndex === index;
-            tab.classList.toggle('is-active', isActive);
-            tab.setAttribute('aria-selected', String(isActive));
-            tab.setAttribute('tabindex', isActive ? '0' : '-1');
-          });
-
-          if (moveFocus) tabs[index]?.focus();
-        };
-
-        tabs.forEach((tab, index) => {
-          tab.addEventListener('click', () => activateSlide(index));
-          tab.addEventListener('keydown', (event) => {
-            let nextIndex = index;
-            if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-            if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-            if (event.key === 'Home') nextIndex = 0;
-            if (event.key === 'End') nextIndex = tabs.length - 1;
-            if (nextIndex !== index) {
-              event.preventDefault();
-              activateSlide(nextIndex, true);
-            }
-          });
-        });
-      }
-    </script>
-
-    <script>
-      const mastery = document.querySelector('[data-mastery-tabs]');
-
-      if (mastery) {
-        const panels = [...document.querySelectorAll('[data-mastery-panel]')];
-        const copies = [...mastery.querySelectorAll('[data-mastery-copy]')];
-        const tabs = [...mastery.querySelectorAll('[data-mastery-tab]')];
-
-        const activateMasteryTab = (index, moveFocus = false) => {
-          panels.forEach((panel, panelIndex) => {
-            const isActive = panelIndex === index;
-            panel.classList.toggle('is-active', isActive);
-            panel.setAttribute('aria-hidden', String(!isActive));
-          });
-
-          copies.forEach((copy, copyIndex) => {
-            const isActive = copyIndex === index;
-            copy.classList.toggle('is-active', isActive);
-            copy.setAttribute('aria-hidden', String(!isActive));
-          });
-
-          tabs.forEach((tab, tabIndex) => {
-            const isActive = tabIndex === index;
-            tab.classList.toggle('is-active', isActive);
-            tab.setAttribute('aria-selected', String(isActive));
-            tab.setAttribute('tabindex', isActive ? '0' : '-1');
-          });
-
-          if (moveFocus) tabs[index]?.focus();
-        };
-
-        tabs.forEach((tab, index) => {
-          tab.addEventListener('click', () => activateMasteryTab(index));
-          tab.addEventListener('keydown', (event) => {
-            let nextIndex = index;
-            if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-            if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-            if (event.key === 'Home') nextIndex = 0;
-            if (event.key === 'End') nextIndex = tabs.length - 1;
-            if (nextIndex !== index) {
-              event.preventDefault();
-              activateMasteryTab(nextIndex, true);
-            }
-          });
-        });
-      }
-    </script>
-
-    <script>
-      const insideRiftSlider = document.querySelector('[data-inside-rift-slider]');
-
-      if (insideRiftSlider) {
-        const slides = [...document.querySelectorAll('[data-inside-rift-slide]')];
-        const controls = document.querySelector('.inside-rift__controls');
-        const previousButton = document.querySelector('[data-inside-rift-previous]');
-        const nextButton = document.querySelector('[data-inside-rift-next]');
-        const currentLabel = document.querySelector('[data-inside-rift-current]');
-        let currentIndex = 0;
-
-        const showInsideRiftSlide = (index) => {
-          currentIndex = Math.max(0, Math.min(index, slides.length - 1));
-
-          slides.forEach((slide, slideIndex) => {
-            const isActive = slideIndex === currentIndex;
-            slide.classList.toggle('is-active', isActive);
-            slide.setAttribute('aria-hidden', String(!isActive));
-          });
-
-          if (currentLabel) currentLabel.textContent = String(currentIndex + 1).padStart(2, '0');
-          if (previousButton) previousButton.disabled = currentIndex === 0;
-          if (nextButton) nextButton.disabled = currentIndex === slides.length - 1;
-        };
-
-        previousButton?.addEventListener('click', () => showInsideRiftSlide(currentIndex - 1));
-        nextButton?.addEventListener('click', () => showInsideRiftSlide(currentIndex + 1));
-
-        controls?.addEventListener('keydown', (event) => {
-          if (event.key === 'ArrowLeft') showInsideRiftSlide(currentIndex - 1);
-          if (event.key === 'ArrowRight') showInsideRiftSlide(currentIndex + 1);
-        });
-      }
-    </script>
-
-    <script>
-      const faq = document.querySelector('[data-faq]');
-
-      if (faq) {
-        const items = [...faq.querySelectorAll('[data-faq-item]')];
-
-        const setFaqItemState = (item, open) => {
-          const toggles = [...item.querySelectorAll('.faq-item__toggle, .faq-item__state')];
-          const answer = item.querySelector('.faq-item__answer');
-          const state = item.querySelector('.faq-item__state');
-
-          item.classList.toggle('is-open', open);
-          toggles.forEach((toggle) => toggle.setAttribute('aria-expanded', String(open)));
-          answer?.setAttribute('aria-hidden', String(!open));
-          if (state) state.textContent = open ? 'Close answer' : 'Show answer';
-        };
-
-        items.forEach((item) => {
-          const toggles = [...item.querySelectorAll('.faq-item__toggle, .faq-item__state')];
-          setFaqItemState(item, item.classList.contains('is-open'));
-
-          toggles.forEach((toggle) => {
-            toggle.addEventListener('click', () => {
-              const shouldOpen = !item.classList.contains('is-open');
-              items.forEach((candidate) => setFaqItemState(candidate, candidate === item && shouldOpen));
-            });
-          });
-        });
-      }
+      import '../scripts/interactions';
     </script>
 
     <script>
@@ -783,17 +834,383 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
       gsap.registerPlugin(ScrollTrigger);
 
-      const lenis = new Lenis({
-        lerp: 0.065,
-        smoothWheel: true,
-        wheelMultiplier: 0.9,
-      });
+      const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+      const reduceTextMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const useSafeFilters = reduceTextMotion || isSafari;
+      const useNormalizedTouchScroll = isSafari && ScrollTrigger.isTouch > 0;
+      // Lenis already smooths the physical scroll. A second, timed scrub made
+      // Safari animations trail behind the actual section boundaries, so the
+      // following section could arrive while the previous one was unfinished.
+      const scrollScrub = true;
 
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
-      gsap.ticker.lagSmoothing(0);
+      const tabletLayout = window.matchMedia('(max-width: 1024px)');
+      const mobileLayout = window.matchMedia('(max-width: 599px)');
+
+      const reloadForLayoutChange = () => window.location.reload();
+      tabletLayout.addEventListener('change', reloadForLayoutChange);
+      mobileLayout.addEventListener('change', reloadForLayoutChange);
+
+      const createOrderedTextReveal = (elements, options = {}) => {
+        const {
+          duration = 0.6,
+          stagger = 0.095,
+          startY = 34,
+          exitDuration = 0.38,
+          exitStagger = 0.045,
+        } = options;
+        let visible = false;
+
+        gsap.set(elements, {
+          autoAlpha: 0,
+          yPercent: startY,
+          filter: 'none',
+        });
+
+        const setVisible = (nextVisible, immediate = false) => {
+          if (nextVisible === visible && !immediate) return;
+          visible = nextVisible;
+          gsap.killTweensOf(elements);
+
+          if (immediate) {
+            gsap.set(elements, {
+              autoAlpha: nextVisible ? 1 : 0,
+              yPercent: nextVisible ? 0 : startY,
+              filter: 'none',
+            });
+            return;
+          }
+
+          if (nextVisible) {
+            gsap.to(elements, {
+              autoAlpha: 1,
+              yPercent: 0,
+              filter: 'none',
+              duration,
+              stagger,
+              ease: 'power3.out',
+              overwrite: true,
+            });
+          } else {
+            gsap.to([...elements].reverse(), {
+              autoAlpha: 0,
+              yPercent: startY,
+              filter: 'none',
+              duration: exitDuration,
+              stagger: exitStagger,
+              ease: 'power2.in',
+              overwrite: true,
+            });
+          }
+        };
+
+        return { setVisible };
+      };
+
+      const initTabletExperience = () => {
+        document.documentElement.classList.add('tablet-layout');
+        const isMobileLayout = mobileLayout.matches;
+
+        const heroShape = document.querySelector('[data-hero-shape]');
+        const heroCopy = document.querySelector('[data-hero-copy]');
+        const deckCard = document.querySelector('.play-card--deck');
+        const secondSection = document.querySelector('.how-it-plays');
+        const chromasSection = document.querySelector('.chromas');
+        const chromasViewport = document.querySelector('.hero__face--chroma');
+        const riftContent = document.querySelector('.rift-cta__content');
+        const cardPurposeSection = document.querySelector('[data-card-purpose]');
+        const cardPurposePanel = document.querySelector('[data-card-purpose-panel]');
+        const cardPurposeCanvas = document.querySelector('[data-card-purpose-canvas]');
+        const cardPurposeShowcase = document.querySelector('.card-purpose__showcase');
+        const insideRiftSection = document.querySelector('[data-inside-rift-slider]');
+        const insideRiftTarget = document.querySelector('[data-inside-rift-target]');
+        const galleryFace = document.querySelector('[data-mastery-gallery-face]');
+        const arsenalSection = document.querySelector('[data-arsenal]');
+        const arsenalField = document.querySelector('[data-arsenal-field]');
+
+        if (chromasSection && chromasViewport) {
+          chromasSection.append(chromasViewport);
+          chromasViewport.removeAttribute('aria-hidden');
+        }
+
+        if (insideRiftSection && insideRiftTarget && galleryFace) {
+          insideRiftTarget.after(galleryFace);
+        }
+
+        const clamp = (value) => Math.max(0, Math.min(value, 1));
+        const smooth = (value) => {
+          const progress = clamp(value);
+          return progress * progress * (3 - 2 * progress);
+        };
+
+        if (heroShape && heroCopy && deckCard) {
+          heroShape.style.opacity = '1';
+          heroShape.style.visibility = 'visible';
+          heroShape.style.setProperty('--hero-card-flip', '0deg');
+          heroCopy.style.opacity = '1';
+          deckCard.style.setProperty('--tablet-deck-opacity', '0');
+        }
+
+        if (secondSection && deckCard) {
+          gsap.set(deckCard, { autoAlpha: 0, y: 28 });
+          const revealDeck = () => {
+              gsap.to(deckCard, {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.68,
+                ease: 'power3.out',
+                overwrite: true,
+              });
+          };
+
+          if (isMobileLayout) {
+            const deckObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                revealDeck();
+                deckObserver.disconnect();
+              });
+            }, {
+              rootMargin: '0px 0px -12% 0px',
+              threshold: 0.01,
+            });
+            deckObserver.observe(secondSection);
+          } else {
+            ScrollTrigger.create({
+              trigger: secondSection,
+              start: 'top 68%',
+              onEnter: revealDeck,
+              onLeaveBack: () => {
+                gsap.set(deckCard, { autoAlpha: 0, y: 28 });
+              },
+            });
+          }
+        }
+
+        if (chromasSection && chromasViewport) {
+          const chromaExit = { progress: 0 };
+          const renderChromaExit = () => {
+            const exit = smooth(chromaExit.progress);
+            chromasViewport.style.opacity = String(1 - exit);
+            chromasViewport.style.transform = `translate3d(0, ${(-36 * exit).toFixed(2)}px, 0) rotate(${(7 * exit).toFixed(2)}deg) scale(${(1 - 0.035 * exit).toFixed(4)})`;
+          };
+          const chromaExitTween = gsap.to(chromaExit, {
+            progress: 1,
+            duration: 1,
+            ease: 'none',
+            paused: true,
+            onUpdate: renderChromaExit,
+          });
+          ScrollTrigger.create({
+            trigger: chromasSection,
+            start: 'bottom 92%',
+            end: 'bottom 25%',
+            animation: chromaExitTween,
+            scrub: true,
+          });
+        }
+
+        if (cardPurposeSection && cardPurposePanel && cardPurposeCanvas && cardPurposeShowcase) {
+          const purposeReveal = { progress: 0 };
+          const renderPurposeReveal = () => {
+            const panelReveal = smooth(purposeReveal.progress / 0.48);
+            const contentReveal = smooth((purposeReveal.progress - 0.34) / 0.5);
+            cardPurposePanel.style.opacity = String(panelReveal);
+            cardPurposePanel.style.visibility = panelReveal > 0.001 ? 'visible' : 'hidden';
+            cardPurposePanel.style.transform = `translate3d(0, ${(28 * (1 - panelReveal)).toFixed(2)}px, 0) scale(${(1.035 - 0.035 * panelReveal).toFixed(4)})`;
+            cardPurposeCanvas.style.opacity = '1';
+            cardPurposeShowcase.style.opacity = String(contentReveal);
+          };
+          renderPurposeReveal();
+          if (isMobileLayout) {
+            const purposeObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                gsap.to(purposeReveal, {
+                  progress: 1,
+                  duration: 0.9,
+                  ease: 'power3.out',
+                  onUpdate: renderPurposeReveal,
+                });
+                purposeObserver.disconnect();
+              });
+            }, {
+              rootMargin: '0px 0px -10% 0px',
+              threshold: 0.01,
+            });
+            purposeObserver.observe(cardPurposeSection);
+          } else {
+            const purposeTween = gsap.to(purposeReveal, {
+              progress: 1,
+              duration: 1,
+              ease: 'none',
+              paused: true,
+              onUpdate: renderPurposeReveal,
+            });
+            ScrollTrigger.create({
+              trigger: cardPurposeSection,
+              start: 'top 92%',
+              end: 'top 24%',
+              animation: purposeTween,
+              scrub: true,
+            });
+          }
+        }
+
+        const addTabletTextReveal = (trigger, elements, start = 'top 84%') => {
+          if (!trigger || elements.length === 0) return;
+          const textReveal = createOrderedTextReveal(elements, {
+            duration: 0.74,
+            stagger: 0.12,
+          });
+
+          if (isMobileLayout) {
+            const textObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  textReveal.setVisible(true);
+                } else if (entry.boundingClientRect.top > 0) {
+                  textReveal.setVisible(false);
+                }
+              });
+            }, {
+              rootMargin: '0px 0px -12% 0px',
+              threshold: 0.01,
+            });
+            textObserver.observe(trigger);
+            return;
+          }
+
+          ScrollTrigger.create({
+            trigger,
+            start,
+            onEnter: () => textReveal.setVisible(true),
+            onLeaveBack: () => textReveal.setVisible(false),
+          });
+        };
+
+        addTabletTextReveal(
+          secondSection,
+          [...document.querySelectorAll('[data-second-reveal]')],
+          'top 68%',
+        );
+
+        const chromaText = [
+          ...document.querySelectorAll('[data-chroma-heading-reveal]'),
+          ...document.querySelectorAll('.chroma-copy.is-active [data-chroma-copy-reveal]'),
+        ];
+        addTabletTextReveal(chromasSection, chromaText);
+
+        const riftText = [...document.querySelectorAll('[data-rift-reveal]')];
+        addTabletTextReveal(riftContent, riftText);
+
+        const cardPurposeHeader = document.querySelector('.card-purpose__header');
+        addTabletTextReveal(
+          cardPurposeHeader,
+          [...document.querySelectorAll('[data-card-purpose-reveal]')],
+          'top 62%',
+        );
+
+        const masteryHeader = document.querySelector('.rift-mastery__header');
+        addTabletTextReveal(
+          masteryHeader,
+          [...document.querySelectorAll('[data-mastery-reveal]')],
+        );
+
+        const insideRiftHeader = document.querySelector('.inside-rift__header');
+        addTabletTextReveal(
+          insideRiftHeader,
+          [...document.querySelectorAll('[data-inside-rift-reveal]')],
+        );
+
+        const faqHeader = document.querySelector('.faq__header');
+        addTabletTextReveal(
+          faqHeader,
+          [...faqHeader?.querySelectorAll('[data-standard-reveal]') ?? []],
+        );
+
+        const arsenalCopy = document.querySelector('.arsenal__copy');
+        addTabletTextReveal(
+          isMobileLayout ? arsenalSection : arsenalCopy,
+          [...document.querySelectorAll('[data-arsenal-reveal]')],
+        );
+
+        const footerCta = document.querySelector('.site-footer__cta');
+        addTabletTextReveal(
+          footerCta,
+          [...document.querySelectorAll('.site-footer__cta [data-standard-reveal], .site-footer__cta > a')],
+        );
+
+        const revealTargets = [
+          ...document.querySelectorAll('.play-card--champion, .play-card--core'),
+          ...document.querySelectorAll('.mastery-details, .mastery-panels'),
+          ...document.querySelectorAll('.mastery-shape__face--back, .faq__content'),
+          ...document.querySelectorAll('[data-rift-button-reveal]'),
+          ...document.querySelectorAll('.site-footer__nav, .site-footer__legal'),
+        ];
+
+        revealTargets.forEach((element) => element.classList.add('tablet-reveal'));
+
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-tablet-visible');
+            revealObserver.unobserve(entry.target);
+          });
+        }, {
+          rootMargin: '0px 0px -10% 0px',
+          threshold: 0.08,
+        });
+
+        revealTargets.forEach((element) => revealObserver.observe(element));
+
+        if (arsenalSection && arsenalField) {
+          arsenalField.classList.add('tablet-card-reveal');
+          const arsenalObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              arsenalField.classList.add('is-tablet-visible');
+              arsenalObserver.disconnect();
+            });
+          }, {
+            rootMargin: '0px 0px -12% 0px',
+            threshold: 0.12,
+          });
+          arsenalObserver.observe(arsenalSection);
+        }
+        document.fonts?.ready.then(() => ScrollTrigger.refresh(true));
+        window.addEventListener('load', () => ScrollTrigger.refresh(true), { once: true });
+      };
+
+      if (tabletLayout.matches) {
+        initTabletExperience();
+      } else {
+
+      const lenis = useNormalizedTouchScroll
+        ? null
+        : new Lenis({
+          lerp: 0.065,
+          smoothWheel: true,
+          wheelMultiplier: 0.72,
+        });
+
+      if (lenis) {
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+        window.addEventListener('site-menu:toggle', (event) => {
+          const menuOpen = event instanceof CustomEvent && event.detail?.open;
+          if (menuOpen) lenis.stop();
+          else lenis.start();
+        });
+      } else if (useNormalizedTouchScroll) {
+        ScrollTrigger.normalizeScroll({
+          allowNestedScroll: true,
+          type: 'touch,wheel',
+        });
+      }
 
       const siteStage = document.querySelector('[data-site-stage]');
+      const siteShell = document.querySelector('[data-site-shell]');
       const heroShape = document.querySelector('[data-hero-shape]');
       const heroCopy = document.querySelector('[data-hero-copy]');
       const firstScreen = document.querySelector('.screen-one');
@@ -803,6 +1220,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
       const rightCard = document.querySelector('.play-card--core');
       const secondScreenLines = [...document.querySelectorAll('[data-second-reveal]')];
       const secondScreenStage = document.querySelector('[data-second-stage]');
+      const secondScreenCanvas = document.querySelector('[data-second-canvas]');
       const chromasSection = document.querySelector('.chromas');
       const chromasViewport = document.querySelector('.hero__face--chroma');
       const chromaUi = document.querySelector('[data-chroma-ui]');
@@ -812,6 +1230,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
       const riftCtaStage = document.querySelector('[data-rift-cta-stage]');
       const riftRevealElements = [...document.querySelectorAll('[data-rift-reveal]')];
       const riftRevealButton = document.querySelector('[data-rift-button-reveal]');
+      const cardPurposeSection = document.querySelector('[data-card-purpose]');
+      const cardPurposeStage = document.querySelector('.card-purpose__stage');
+      const cardPurposePanel = document.querySelector('[data-card-purpose-panel]');
+      const cardPurposeCanvas = document.querySelector('[data-card-purpose-canvas]');
       const masterySection = document.querySelector('.rift-mastery');
       const masteryStage = document.querySelector('[data-mastery-stage]');
       const masteryRevealElements = [...document.querySelectorAll('[data-mastery-reveal]')];
@@ -829,7 +1251,77 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
       const arsenalRows = [...document.querySelectorAll('[data-arsenal-row]')];
       const arsenalRevealElements = [...document.querySelectorAll('[data-arsenal-reveal]')];
       const standardRevealSections = [...document.querySelectorAll('[data-standard-reveal-section]')];
-      const reduceTextMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const getRenderedSiteScale = () => {
+        if (!siteStage) return 1;
+        const configuredScale = Number.parseFloat(
+          getComputedStyle(siteStage).getPropertyValue('--site-scale'),
+        );
+        if (isSafari && Number.isFinite(configuredScale) && configuredScale > 0) {
+          return configuredScale;
+        }
+        const measuredScale = siteStage.getBoundingClientRect().width / 1920;
+        if (Number.isFinite(measuredScale) && measuredScale > 0) return measuredScale;
+        return Number.isFinite(configuredScale) && configuredScale > 0 ? configuredScale : 1;
+      };
+
+      const syncSiteShellHeight = () => {
+        if (siteShell) siteShell.style.height = '';
+      };
+
+      const getLayoutOffsetTop = (element, ancestor = null) => {
+        let top = 0;
+        let node = element;
+
+        while (node && node !== ancestor) {
+          top += node.offsetTop;
+          node = node.offsetParent;
+        }
+
+        return top;
+      };
+
+      const getSiteStageDocumentTop = () => getLayoutOffsetTop(siteStage);
+      const getSiteStageScrollTop = () => (
+        (window.scrollY - getSiteStageDocumentTop()) / getRenderedSiteScale()
+      );
+
+      const sectionScrollRenderers = [];
+      let sectionScrollFrame = 0;
+
+      const renderSectionScrollers = () => {
+        sectionScrollFrame = 0;
+        const scale = getRenderedSiteScale();
+        const stageDocumentTop = getSiteStageDocumentTop();
+
+        sectionScrollRenderers.forEach(({ section, render }) => {
+          const start = stageDocumentTop + getLayoutOffsetTop(section, siteStage) * scale;
+          const renderedHeight = section.offsetHeight * scale;
+          const end = Math.max(start + 1, start + renderedHeight - window.innerHeight);
+          const progress = clampTextProgress((window.scrollY - start) / (end - start));
+          const phase = window.scrollY < start
+            ? 'before'
+            : window.scrollY > end
+              ? 'after'
+              : 'active';
+
+          render(progress, phase);
+        });
+      };
+
+      const requestSectionScrollRender = () => {
+        if (!sectionScrollFrame) {
+          sectionScrollFrame = window.requestAnimationFrame(renderSectionScrollers);
+        }
+      };
+
+      const addSectionScrollRenderer = (section, render) => {
+        sectionScrollRenderers.push({ section, render });
+        requestSectionScrollRender();
+      };
+
+      window.addEventListener('scroll', requestSectionScrollRender, { passive: true });
+      window.addEventListener('resize', requestSectionScrollRender);
 
       const clampTextProgress = (value) => Math.max(0, Math.min(value, 1));
       const smoothTextProgress = (value) => (
@@ -839,7 +1331,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         gsap.set(elements, {
           autoAlpha: 0,
           yPercent: 70,
-          filter: 'blur(7px)',
+          filter: useSafeFilters ? 'none' : 'blur(7px)',
         });
       };
       const renderTextReveal = (elements, progress, options = {}) => {
@@ -851,6 +1343,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           exitOffset = 0,
           exitStagger = 0.03,
           exitDuration = 0.16,
+          disableFilter = false,
         } = options;
 
         elements.forEach((element, index) => {
@@ -869,7 +1362,9 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           gsap.set(element, {
             autoAlpha: revealEase * (1 - exitEase),
             yPercent: 70 * (1 - revealEase) - 28 * exitEase,
-            filter: `blur(${(7 * (1 - revealEase) + 5 * exitEase).toFixed(2)}px)`,
+            filter: disableFilter || useSafeFilters
+              ? 'none'
+              : `blur(${(7 * (1 - revealEase) + 5 * exitEase).toFixed(2)}px)`,
           });
         });
       };
@@ -884,6 +1379,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         && leftCard
         && rightCard
         && secondScreenStage
+        && secondScreenCanvas
         && chromasSection
         && chromasViewport
         && chromaUi
@@ -894,11 +1390,11 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const easeInOut = (value) => value < 0.5
           ? 4 * value * value * value
           : 1 - Math.pow(-2 * value + 2, 3) / 2;
-        const easeOutCubic = (value) => 1 - Math.pow(1 - value, 3);
         const easeInOutSine = (value) => -(Math.cos(Math.PI * value) - 1) / 2;
         const smootherStep = (value) => value * value * value * (value * (value * 6 - 15) + 10);
         let geometry;
         let siteScale = 1;
+        let secondSceneScale = 1;
         let pointerTargetX = 0;
         let pointerTargetY = 0;
         let pointerX = 0;
@@ -912,37 +1408,72 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         let interactionStrength = 1;
         let cardShiftStrength = 0;
         let pointerFrame = 0;
+        const secondTextReveal = createOrderedTextReveal(secondScreenLines, {
+          duration: 0.62,
+          stagger: 0.1,
+        });
+        const chromaHeadingTextReveal = createOrderedTextReveal(chromaHeadingRevealElements, {
+          duration: 0.62,
+          stagger: 0.1,
+        });
+
+        // The active tab container controls which faction copy is visible.
+        // Its children must not retain a scroll-derived opacity, otherwise the
+        // initially active Volt copy can remain hidden until a tab click.
+        gsap.set(chromaCopyRevealElements, {
+          autoAlpha: 1,
+          yPercent: 0,
+          filter: 'none',
+        });
 
         const updateViewport = () => {
-          siteScale = document.documentElement.clientWidth / 1920;
+          const requestedScale = document.documentElement.clientWidth / 1920;
+          siteScale = requestedScale;
           const firstScreenHeight = window.innerHeight / siteScale;
           const chromaInset = 30 / siteScale;
           const chromaStageWidth = 1920 - chromaInset * 2;
+          secondSceneScale = Math.min(1, Math.max(0.68, (firstScreenHeight - 20) / 1080));
           const masterySceneScale = Math.min(1, Math.max(0.68, (firstScreenHeight - 40) / 1040));
+          const cardPurposeSceneScale = Math.min(
+            1,
+            Math.max(0.56, (firstScreenHeight - 83) / 997),
+          );
+          const insideMaskTop = Math.min(
+            170,
+            Math.max(145, 170 - Math.max(0, firstScreenHeight - 810) * (25 / 270)),
+          );
 
-          document.documentElement.style.setProperty('--site-scale', String(siteScale));
-          siteStage.style.setProperty('--site-scale', String(siteScale));
+          document.documentElement.style.setProperty('--site-scale', String(requestedScale));
+          siteStage.style.setProperty('--site-scale', String(requestedScale));
           siteStage.style.setProperty('--first-screen-height', `${firstScreenHeight}px`);
           siteStage.style.setProperty('--first-screen-scroll-height', `${firstScreenHeight * 2.5}px`);
-          siteStage.style.setProperty('--second-screen-scroll-height', `${firstScreenHeight * 3.15}px`);
+          siteStage.style.setProperty('--second-screen-scroll-height', `${firstScreenHeight * 3.6}px`);
           siteStage.style.setProperty('--third-screen-hold-height', `${firstScreenHeight * 0.35}px`);
+          siteStage.style.setProperty('--second-scene-scale', String(secondSceneScale));
           siteStage.style.setProperty('--mastery-scene-scale', String(masterySceneScale));
+          siteStage.style.setProperty('--card-purpose-scene-scale', String(cardPurposeSceneScale));
+          siteStage.style.setProperty('--inside-mask-top', `${insideMaskTop}px`);
           heroShape.style.setProperty('--hero-scene-height', `${firstScreenHeight - 70}px`);
           heroShape.style.setProperty('--chroma-stage-height', `${firstScreenHeight - 60}px`);
           heroShape.style.setProperty('--chroma-stage-width', `${chromaStageWidth}px`);
+          syncSiteShellHeight();
         };
 
         const measure = () => {
-          const screenRect = firstScreen.getBoundingClientRect();
-          const secondScreenRect = secondScreen.getBoundingClientRect();
-          const chromasRect = chromasSection.getBoundingClientRect();
-          const screenDocumentLeft = screenRect.left + window.scrollX;
-          const screenDocumentTop = screenRect.top + window.scrollY;
+          siteScale = getRenderedSiteScale();
+          const stageDocumentTop = getSiteStageDocumentTop();
+          const screenDocumentTop = stageDocumentTop
+            + getLayoutOffsetTop(firstScreen, siteStage) * siteScale;
           const startHeight = window.innerHeight / siteScale - 70;
-          const secondDocumentTop = secondScreenRect.top + window.scrollY;
-          const chromasDocumentTop = chromasRect.top + window.scrollY;
+          const secondDocumentTop = stageDocumentTop
+            + getLayoutOffsetTop(secondScreen, siteStage) * siteScale;
+          const chromasDocumentTop = stageDocumentTop
+            + getLayoutOffsetTop(chromasSection, siteStage) * siteScale;
           const secondTop = (secondDocumentTop - screenDocumentTop) / siteScale;
           const chromaInset = 30 / siteScale;
+          const secondCardViewportTop = (startHeight + 70) / 2
+            + (290 + 697 / 2 - 540) * secondSceneScale
+            - 697 / 2;
 
           geometry = {
             startLeft: 35,
@@ -950,7 +1481,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             startWidth: 1850,
             startHeight,
             endLeft: 700,
-            endTop: secondTop + 260,
+            endTop: secondTop + secondCardViewportTop,
             endWidth: 520,
             endHeight: 697,
             secondDocumentTop,
@@ -962,15 +1493,35 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             chromasDocumentTop,
             thirdHoldHeight: window.innerHeight / siteScale * 0.35,
             screenDocumentTop,
-            startScroll: screenDocumentTop + 8 * siteScale,
-            endScroll: secondScreen.getBoundingClientRect().top + window.scrollY,
           };
+        };
+
+        const renderSecondScreenArrival = (progress) => {
+          const motionProgress = easeInOutSine(clamp01(progress));
+          const opacityProgress = smootherStep(clamp01(progress / 0.88));
+
+          gsap.set(leftCard, {
+            autoAlpha: opacityProgress,
+            x: lerp(-540, 0, motionProgress),
+            rotateY: lerp(-5, 0, motionProgress),
+            scale: lerp(0.94, 1, motionProgress),
+          });
+          gsap.set(rightCard, {
+            autoAlpha: opacityProgress,
+            x: lerp(540, 0, motionProgress),
+            rotateY: lerp(5, 0, motionProgress),
+            scale: lerp(0.94, 1, motionProgress),
+          });
+          secondTextReveal.setVisible(progress > 0.035);
         };
 
         const renderHero = (progress) => {
           if (!geometry) measure();
-          if (window.scrollY >= geometry.secondDocumentTop - 1) {
+          const firstScreenEnd = geometry.screenDocumentTop
+            + firstScreen.offsetHeight * siteScale;
+          if (window.scrollY >= firstScreenEnd - 1) {
             interactionStrength = 0;
+            renderSecondScreenArrival(1);
             return;
           }
           interactionStrength = 1 - smootherStep(clamp01((progress - 0.93) / 0.07));
@@ -988,12 +1539,16 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           heroShape.style.setProperty('--chroma-exit-bg-y', '0px');
           heroShape.style.setProperty('--chroma-exit-hero-y', '0px');
 
-          const flipProgress = easeInOutSine(clamp01((progress - 0.04) / 0.76));
-          const moveProgress = easeOutCubic(clamp01((progress - 0.68) / 0.32));
+          const flipProgress = easeInOutSine(clamp01((progress - 0.04) / 0.64));
+          const secondScreenArrival = clamp01((progress - 0.58) / 0.24);
+          const moveProgress = easeInOutSine(clamp01((progress - 0.7) / 0.12));
           const copyFadeProgress = smootherStep(clamp01((progress - 0.23) / 0.15));
           const panelProgress = smootherStep(clamp01((flipProgress - 0.54) / 0.34));
           const backCopyProgress = easeInOut(clamp01((flipProgress - 0.68) / 0.28));
-          const scrollTopInStage = progress * firstScreen.offsetHeight;
+          const scrollTopInStage = Math.max(
+            0,
+            (window.scrollY - geometry.screenDocumentTop) / siteScale,
+          );
           const backSideActive = flipProgress >= 0.5;
           const frontHeightProgress = easeInOutSine(clamp01(flipProgress / 0.5));
           const pinnedCenter = Math.max(0, scrollTopInStage) + window.innerHeight / siteScale / 2;
@@ -1006,10 +1561,12 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           const shadowFade = smootherStep(clamp01(characterExitProgress / 0.5));
           const sceneFacingScale = backSideActive
             ? 1
-            : Math.min(
+            : isSafari
+              ? 1
+              : Math.min(
               6,
               1 / Math.max(0.167, Math.abs(Math.cos(Math.PI * flipProgress))),
-            );
+              );
           const depthProgress = backSideActive
             ? 0
             : easeInOutSine(clamp01(flipProgress / 0.5));
@@ -1026,6 +1583,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           heroShape.style.top = `${top}px`;
           heroShape.style.width = `${width}px`;
           heroShape.style.height = `${height}px`;
+          heroShape.style.setProperty('--hero-layout-scale', String(backSideActive ? secondSceneScale : 1));
           heroShape.style.setProperty('--hero-scene-scale', String(sceneScale));
           heroShape.style.setProperty('--hero-card-flip', `${cardRotation.toFixed(3)}deg`);
           heroShape.style.setProperty('--hero-depth-background', `${(-26 * depthProgress).toFixed(2)}px`);
@@ -1055,6 +1613,8 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           heroCopy.style.top = `${325 + Math.max(0, scrollTopInStage)}px`;
           heroCopy.style.opacity = String(1 - copyFadeProgress);
           heroCopy.style.pointerEvents = copyFadeProgress > 0.95 ? 'none' : 'auto';
+
+          renderSecondScreenArrival(secondScreenArrival);
 
           requestParallax();
         };
@@ -1113,32 +1673,20 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         document.documentElement.addEventListener('pointerleave', resetPointerInteraction);
         window.addEventListener('blur', resetPointerInteraction);
 
+        const transitionState = { progress: 0 };
+        gsap.set(leftCard, { autoAlpha: 0, x: -700, rotateY: -7, scale: 0.88 });
+        gsap.set(rightCard, { autoAlpha: 0, x: 700, rotateY: 7, scale: 0.88 });
         updateViewport();
         measure();
         renderHero(0);
 
-        const transitionState = { progress: 0 };
-        gsap.set(leftCard, { autoAlpha: 0, x: -700, rotateY: -7, scale: 0.88 });
-        gsap.set(rightCard, { autoAlpha: 0, x: 700, rotateY: 7, scale: 0.88 });
-        prepareTextReveal(secondScreenLines);
-        prepareTextReveal([...chromaHeadingRevealElements, ...chromaCopyRevealElements]);
-
         const renderChromaText = (revealProgress, exitProgress = 0) => {
-          renderTextReveal(chromaHeadingRevealElements, revealProgress, {
-            offset: 0.62,
-            exitProgress,
-            exitOffset: 0.015,
-            exitDuration: 0.36,
+          chromaHeadingTextReveal.setVisible(revealProgress >= 0.62 && exitProgress < 0.08);
+          gsap.set(chromaCopyRevealElements, {
+            autoAlpha: exitProgress < 0.16 ? 1 : 0,
+            yPercent: 0,
+            filter: 'none',
           });
-
-          for (let index = 0; index < chromaCopyRevealElements.length; index += 2) {
-            renderTextReveal(chromaCopyRevealElements.slice(index, index + 2), revealProgress, {
-              offset: 0.77,
-              exitProgress,
-              exitOffset: 0.015,
-              exitDuration: 0.36,
-            });
-          }
         };
 
         renderChromaText(0);
@@ -1157,7 +1705,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           start: 'top top',
           end: 'bottom top',
           animation: transitionTimeline,
-          scrub: true,
+          scrub: scrollScrub,
           invalidateOnRefresh: true,
           onLeave: () => {
             transitionTimeline.progress(1, true);
@@ -1171,24 +1719,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const renderSecondTransition = (progress) => {
           if (!geometry) measure();
 
-          const cardSettleProgress = smootherStep(clamp01(progress / 0.18));
-          const sideCardReveal = smootherStep(clamp01((progress - 0.012) / 0.3));
-
-          gsap.set(leftCard, {
-            autoAlpha: sideCardReveal,
-            x: lerp(-700, 0, sideCardReveal),
-            rotateY: lerp(-7, 0, sideCardReveal),
-            scale: lerp(0.88, 1, sideCardReveal),
-          });
-          gsap.set(rightCard, {
-            autoAlpha: sideCardReveal,
-            x: lerp(700, 0, sideCardReveal),
-            rotateY: lerp(7, 0, sideCardReveal),
-            scale: lerp(0.88, 1, sideCardReveal),
-          });
-          renderTextReveal(secondScreenLines, progress);
-
-          const transitionProgress = clamp01((progress - 0.44) / 0.56);
+          const transitionProgress = clamp01((progress - 0.12) / 0.88);
           renderChromaText(transitionProgress);
           const contentFade = smootherStep(clamp01(transitionProgress / 0.24));
           const secondScreenOpacity = 1 - contentFade;
@@ -1229,7 +1760,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           const scrollTopInSecond = (window.scrollY - geometry.secondDocumentTop) / siteScale;
           const pinOffset = Math.max(0, scrollTopInSecond);
           const viewportHeight = window.innerHeight / siteScale;
-          const cardTop = geometry.endTop + pinOffset + 30 * cardSettleProgress;
+          const cardTop = geometry.endTop + pinOffset;
           const width = lerp(geometry.endWidth, geometry.chromasWidth, growProgress);
           const height = lerp(geometry.endHeight, geometry.chromasHeight, growProgress);
           const cardCenterX = geometry.endLeft + geometry.endWidth / 2;
@@ -1240,6 +1771,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           heroShape.style.top = `${top}px`;
           heroShape.style.width = `${width}px`;
           heroShape.style.height = `${height}px`;
+          heroShape.style.setProperty(
+            '--hero-layout-scale',
+            String(lerp(secondSceneScale, 1, growProgress)),
+          );
           heroShape.style.opacity = '1';
           heroShape.style.pointerEvents = 'auto';
           heroShape.style.setProperty('--hero-card-flip', `${(-180 - 180 * secondFlipProgress).toFixed(3)}deg`);
@@ -1258,25 +1793,15 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const secondTransitionState = { progress: 0 };
         renderSecondTransition(0);
 
-        const secondTransitionTween = gsap.to(secondTransitionState, {
-          progress: 1,
-          duration: 1,
-          ease: 'none',
-          paused: true,
-          onUpdate: () => renderSecondTransition(secondTransitionState.progress),
-        });
+        addSectionScrollRenderer(secondScreen, (progress, phase) => {
+          const firstScreenEnd = geometry.screenDocumentTop
+            + firstScreen.offsetHeight * siteScale;
+          if (phase === 'before' || window.scrollY < firstScreenEnd - 1) return;
 
-        ScrollTrigger.create({
-          trigger: secondScreen,
-          start: 'top top',
-          end: 'bottom top',
-          animation: secondTransitionTween,
-          scrub: true,
-          invalidateOnRefresh: true,
-          onRefresh: () => {
-            measure();
-            renderSecondTransition(secondTransitionState.progress);
-          },
+          renderSecondScreenArrival(1);
+          const transitionProgress = clamp01((progress - 0.385) / 0.615);
+          secondTransitionState.progress = transitionProgress;
+          renderSecondTransition(transitionProgress);
         });
 
         const renderThirdScreenHold = () => {
@@ -1302,6 +1827,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           heroShape.style.top = `${geometry.chromasTop + holdOffset - shapeLead}px`;
           heroShape.style.width = `${geometry.chromasWidth}px`;
           heroShape.style.height = `${geometry.chromasHeight}px`;
+          heroShape.style.setProperty('--hero-layout-scale', '1');
           heroShape.style.opacity = String(exitOpacity);
           heroShape.style.pointerEvents = exitOpacity > 0.35 ? 'auto' : 'none';
           heroShape.style.setProperty('--hero-card-flip', '-360deg');
@@ -1319,22 +1845,16 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           chromaUi.style.pointerEvents = exitOpacity > 0.35 ? 'auto' : 'none';
         };
 
-        ScrollTrigger.create({
-          trigger: chromasSection,
-          start: 'top top',
-          end: 'bottom top',
-          invalidateOnRefresh: true,
-          onUpdate: renderThirdScreenHold,
-          onEnter: renderThirdScreenHold,
-          onEnterBack: renderThirdScreenHold,
-          onLeave: renderThirdScreenHold,
-          onRefresh: renderThirdScreenHold,
+        addSectionScrollRenderer(chromasSection, (progress, phase) => {
+          if (phase === 'before') return;
+          renderThirdScreenHold();
         });
 
         window.addEventListener('resize', () => {
           updateViewport();
           measure();
-          ScrollTrigger.refresh();
+          syncSiteShellHeight();
+          ScrollTrigger.refresh(true);
         });
       }
 
@@ -1343,50 +1863,82 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const smoothRiftProgress = (value) => value * value * value * (value * (value * 6 - 15) + 10);
         const riftRevealState = { progress: 0 };
 
-        gsap.set(riftRevealElements, { autoAlpha: 0, yPercent: 70, filter: 'blur(7px)' });
+        const riftTextReveal = createOrderedTextReveal(riftRevealElements, {
+          duration: 0.74,
+          stagger: 0.12,
+          exitDuration: 0.5,
+          exitStagger: 0.06,
+        });
+        let riftButtonIsVisible = false;
+
         if (riftRevealButton) gsap.set(riftRevealButton, { autoAlpha: 0 });
 
-        const renderRiftText = (progress) => {
-          const stageExitEase = smoothRiftProgress(clampRiftProgress((progress - 0.62) / 0.22));
-          riftCtaStage.style.setProperty('--rift-shape-opacity', String(1 - stageExitEase));
-
-          riftRevealElements.forEach((element, index) => {
-            const revealStart = index * 0.055;
-            const revealEase = smoothRiftProgress(clampRiftProgress((progress - revealStart) / 0.18));
-            const exitStart = 0.62 + (riftRevealElements.length - 1 - index) * 0.03;
-            const exitEase = smoothRiftProgress(clampRiftProgress((progress - exitStart) / 0.16));
-
-            gsap.set(element, {
-              autoAlpha: revealEase * (1 - exitEase),
-              yPercent: 70 * (1 - revealEase),
-              filter: `blur(${(7 * (1 - revealEase) + 5 * exitEase).toFixed(2)}px)`,
-            });
+        const setRiftButtonVisible = (visible) => {
+          if (!riftRevealButton || visible === riftButtonIsVisible) return;
+          riftButtonIsVisible = visible;
+          gsap.to(riftRevealButton, {
+            autoAlpha: visible ? 1 : 0,
+            duration: visible ? 0.55 : 0.32,
+            ease: visible ? 'power3.out' : 'power2.in',
+            overwrite: true,
           });
+        };
 
-          if (riftRevealButton) {
-            const buttonReveal = smoothRiftProgress(clampRiftProgress((progress - 0.25) / 0.14));
-            const buttonExit = smoothRiftProgress(clampRiftProgress((progress - 0.6) / 0.16));
-            gsap.set(riftRevealButton, { autoAlpha: buttonReveal * (1 - buttonExit) });
-          }
+        const renderRiftText = (progress) => {
+          const stageExitEase = smoothRiftProgress(clampRiftProgress((progress - 0.66) / 0.22));
+          riftCtaStage.style.setProperty('--rift-shape-opacity', String(1 - stageExitEase));
+          const contentIsVisible = progress >= 0.025 && progress < 0.66;
+          riftTextReveal.setVisible(contentIsVisible);
+          setRiftButtonVisible(contentIsVisible);
         };
 
         renderRiftText(0);
 
-        const riftRevealTween = gsap.to(riftRevealState, {
-          progress: 1,
-          duration: 1,
-          ease: 'none',
-          paused: true,
-          onUpdate: () => renderRiftText(riftRevealState.progress),
+        addSectionScrollRenderer(riftCta, (progress) => {
+          riftRevealState.progress = progress;
+          renderRiftText(progress);
         });
+      }
 
-        ScrollTrigger.create({
-          trigger: riftCta,
-          start: 'top top',
-          end: 'bottom bottom',
-          animation: riftRevealTween,
-          scrub: true,
-          invalidateOnRefresh: true,
+      if (cardPurposeSection && cardPurposeStage && cardPurposePanel && cardPurposeCanvas) {
+        const clampCardPurposeProgress = (value) => Math.max(0, Math.min(value, 1));
+        const smoothCardPurposeProgress = (value) => (
+          value * value * value * (value * (value * 6 - 15) + 10)
+        );
+
+        cardPurposePanel.style.clipPath = 'none';
+        cardPurposePanel.style.webkitClipPath = 'none';
+
+        const renderCardPurpose = (progress, phase = 'before') => {
+          const isAvailable = phase === 'active';
+          const panelReveal = reduceTextMotion
+            ? Number(isAvailable)
+            : smoothCardPurposeProgress(clampCardPurposeProgress(progress / 0.24));
+          const contentReveal = reduceTextMotion
+            ? Number(isAvailable)
+            : smoothCardPurposeProgress(clampCardPurposeProgress((progress - 0.24) / 0.2));
+          const exitReveal = reduceTextMotion
+            ? Number(progress >= 0.94)
+            : smoothCardPurposeProgress(clampCardPurposeProgress((progress - 0.78) / 0.22));
+          const panelOpacity = panelReveal * (1 - exitReveal);
+          const contentOpacity = contentReveal * (1 - exitReveal);
+
+          cardPurposeStage.style.visibility = isAvailable ? 'visible' : 'hidden';
+          gsap.set(cardPurposePanel, {
+            autoAlpha: panelOpacity,
+            top: 46 * panelReveal,
+            right: 36 * panelReveal,
+            bottom: 37 * panelReveal,
+            left: 37 * panelReveal,
+            scale: 1.045 - 0.045 * panelReveal,
+          });
+          gsap.set(cardPurposeCanvas, { autoAlpha: contentOpacity });
+        };
+
+        renderCardPurpose(0, 'before');
+
+        addSectionScrollRenderer(cardPurposeSection, (progress, phase) => {
+          renderCardPurpose(progress, phase);
         });
       }
 
@@ -1408,158 +1960,92 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const clampMasteryProgress = (value) => Math.max(0, Math.min(value, 1));
         const smoothMasteryProgress = (value) => value * value * value * (value * (value * 6 - 15) + 10);
         const masteryRevealState = { progress: 0 };
-        let masteryPointerTargetX = 0;
-        let masteryPointerTargetY = 0;
-        let masteryPointerX = 0;
-        let masteryPointerY = 0;
-        let masteryTiltTargetX = 0;
-        let masteryTiltTargetY = 0;
-        let masteryTiltTargetZ = 0;
-        let masteryTiltX = 0;
-        let masteryTiltY = 0;
-        let masteryTiltZ = 0;
-        let masteryParallaxStrength = 0;
-        let masteryParallaxFrame = 0;
 
         siteStage.append(masteryShape);
-        masteryShape.style.visibility = 'visible';
+        masteryShape.style.visibility = 'hidden';
         siteStage.append(insideRiftHeader);
         siteStage.append(insideRiftControls);
 
-        prepareTextReveal(masteryRevealElements);
+        const masteryTextReveal = createOrderedTextReveal(masteryRevealElements, {
+          duration: 0.62,
+          stagger: 0.1,
+        });
+        const insideTextReveal = createOrderedTextReveal(insideRiftRevealElements, {
+          duration: 0.6,
+          stagger: 0.095,
+        });
         gsap.set(masteryLayoutReveal, {
           autoAlpha: 0,
           scale: 0.91,
-          filter: 'blur(12px)',
+          filter: useSafeFilters ? 'none' : 'blur(12px)',
           transformOrigin: '50% 50%',
         });
-        prepareTextReveal(insideRiftRevealElements);
         gsap.set(insideRiftControls, { autoAlpha: 0 });
 
         const getSiteScale = () => {
-          const scale = Number.parseFloat(
-            getComputedStyle(siteStage).getPropertyValue('--site-scale'),
-          );
-          return Number.isFinite(scale) && scale > 0 ? scale : 1;
+          return getRenderedSiteScale();
         };
 
-        const getStageRect = (element) => {
-          const scale = getSiteScale();
-          const stageRect = siteStage.getBoundingClientRect();
-          const rect = element.getBoundingClientRect();
+        const getStageOffsetRect = (element) => {
+          let left = 0;
+          let top = 0;
+          let node = element;
+
+          while (node && node !== siteStage) {
+            left += node.offsetLeft;
+            top += node.offsetTop;
+            node = node.offsetParent;
+          }
 
           return {
-            left: (rect.left - stageRect.left) / scale,
-            top: (rect.top - stageRect.top) / scale,
-            width: rect.width / scale,
-            height: rect.height / scale,
+            left,
+            top,
+            width: element.offsetWidth,
+            height: element.offsetHeight,
           };
         };
 
-        const renderMasteryParallax = () => {
-          masteryPointerX += (masteryPointerTargetX - masteryPointerX) * 0.075;
-          masteryPointerY += (masteryPointerTargetY - masteryPointerY) * 0.075;
-          masteryTiltX += (masteryTiltTargetX - masteryTiltX) * 0.075;
-          masteryTiltY += (masteryTiltTargetY - masteryTiltY) * 0.075;
-          masteryTiltZ += (masteryTiltTargetZ - masteryTiltZ) * 0.075;
-
-          masteryShape.style.setProperty(
-            '--mastery-card-parallax-x',
-            `${(masteryPointerX * masteryParallaxStrength).toFixed(2)}px`,
-          );
-          masteryShape.style.setProperty(
-            '--mastery-card-parallax-y',
-            `${(masteryPointerY * masteryParallaxStrength).toFixed(2)}px`,
-          );
-          masteryShape.style.setProperty(
-            '--mastery-card-tilt-x',
-            `${(masteryTiltX * masteryParallaxStrength).toFixed(3)}deg`,
-          );
-          masteryShape.style.setProperty(
-            '--mastery-card-tilt-y',
-            `${(masteryTiltY * masteryParallaxStrength).toFixed(3)}deg`,
-          );
-          masteryShape.style.setProperty(
-            '--mastery-card-tilt-z',
-            `${(masteryTiltZ * masteryParallaxStrength).toFixed(3)}deg`,
-          );
-
-          if (
-            Math.abs(masteryPointerTargetX - masteryPointerX) > 0.05
-            || Math.abs(masteryPointerTargetY - masteryPointerY) > 0.05
-            || Math.abs(masteryTiltTargetX - masteryTiltX) > 0.01
-            || Math.abs(masteryTiltTargetY - masteryTiltY) > 0.01
-            || Math.abs(masteryTiltTargetZ - masteryTiltZ) > 0.01
-          ) {
-            masteryParallaxFrame = requestAnimationFrame(renderMasteryParallax);
-          } else {
-            masteryParallaxFrame = 0;
-          }
-        };
-
-        const requestMasteryParallax = () => {
-          if (!masteryParallaxFrame) {
-            masteryParallaxFrame = requestAnimationFrame(renderMasteryParallax);
-          }
-        };
-
-        window.addEventListener('pointermove', (event) => {
-          const normalizedX = (event.clientX / window.innerWidth - 0.5) * 2;
-          const normalizedY = (event.clientY / window.innerHeight - 0.5) * 2;
-          masteryPointerTargetX = normalizedX * -30;
-          masteryPointerTargetY = normalizedY * -22;
-          masteryTiltTargetX = normalizedY * -5;
-          masteryTiltTargetY = normalizedX * 6.5;
-          masteryTiltTargetZ = normalizedX * -1.1;
-          requestMasteryParallax();
-        });
-
-        const resetMasteryParallax = () => {
-          masteryPointerTargetX = 0;
-          masteryPointerTargetY = 0;
-          masteryTiltTargetX = 0;
-          masteryTiltTargetY = 0;
-          masteryTiltTargetZ = 0;
-          requestMasteryParallax();
-        };
-
-        document.documentElement.addEventListener('pointerleave', resetMasteryParallax);
-        window.addEventListener('blur', resetMasteryParallax);
-
         const renderMasteryReveal = (progress) => {
           const contentExit = smoothMasteryProgress(
-            clampMasteryProgress((progress - 0.54) / 0.17),
+            clampMasteryProgress((progress - 0.7) / 0.14),
           );
 
-          renderTextReveal(masteryRevealElements, progress, {
-            exitProgress: progress,
-            exitOffset: 0.54,
-            exitDuration: 0.17,
-          });
+          masteryTextReveal.setVisible(progress >= 0.008 && progress < 0.7);
 
           const layoutReveal = smoothMasteryProgress(
-            clampMasteryProgress((progress - 0.2) / 0.32),
+            clampMasteryProgress((progress - 0.08) / 0.22),
           );
           gsap.set(masteryLayoutReveal, {
             autoAlpha: layoutReveal * (1 - contentExit),
             scale: 0.91 + 0.09 * layoutReveal,
-            filter: `blur(${(12 * (1 - layoutReveal) + 5 * contentExit).toFixed(2)}px)`,
+            filter: useSafeFilters
+              ? 'none'
+              : `blur(${(12 * (1 - layoutReveal) + 5 * contentExit).toFixed(2)}px)`,
           });
 
           const shrinkProgress = smoothMasteryProgress(
-            clampMasteryProgress((progress - 0.58) / 0.2),
+            clampMasteryProgress((progress - 0.69) / 0.16),
           );
           const flipProgress = smoothMasteryProgress(
-            clampMasteryProgress((progress - 0.58) / 0.3),
+            clampMasteryProgress((progress - 0.69) / 0.27),
           );
           const expansionProgress = flipProgress * (0.72 + 0.28 * flipProgress);
-          const anchorRect = getStageRect(masteryShapeAnchor);
-          const targetRect = getStageRect(insideRiftTarget);
-          const headerAnchorRect = getStageRect(insideRiftHeaderAnchor);
+          const targetRect = getStageOffsetRect(insideRiftTarget);
+          const headerAnchorRect = getStageOffsetRect(insideRiftHeaderAnchor);
           const scale = getSiteScale();
-          const stageRect = siteStage.getBoundingClientRect();
-          const scrollTopInStage = -stageRect.top / scale;
+          const scrollTopInStage = getSiteStageScrollTop();
           const viewportHeight = window.innerHeight / scale;
+          const masterySceneScale = Number.parseFloat(
+            getComputedStyle(siteStage).getPropertyValue('--mastery-scene-scale'),
+          ) || 1;
+          const anchorRect = {
+            left: (1920 - 1920 * masterySceneScale) / 2 + 30 * masterySceneScale,
+            top: scrollTopInStage
+              + (viewportHeight - 1080 * masterySceneScale) / 2
+              + 350 * masterySceneScale,
+            width: 1300 * masterySceneScale,
+            height: 703.6 * masterySceneScale,
+          };
           const compactWidth = anchorRect.width * 0.86;
           const compactHeight = anchorRect.height * (compactWidth / anchorRect.width);
           const compactTop = scrollTopInStage + (viewportHeight - compactHeight) / 2;
@@ -1591,20 +2077,25 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           );
           const frontMaskAngle = -90 * frontMaskProgress;
           const backMaskAngle = 90 * (1 - backMaskProgress);
-          const frontFacingScale = Math.min(
-            6,
-            1 / Math.max(0.167, Math.abs(Math.cos(frontMaskAngle * Math.PI / 180))),
-          );
-          const backFacingScale = Math.min(
-            6,
-            1 / Math.max(0.167, Math.abs(Math.cos(backMaskAngle * Math.PI / 180))),
-          );
+          const frontFacingScale = isSafari
+            ? 1
+            : Math.min(
+              6,
+              1 / Math.max(0.167, Math.abs(Math.cos(frontMaskAngle * Math.PI / 180))),
+            );
+          const backFacingScale = isSafari
+            ? 1
+            : Math.min(
+              6,
+              1 / Math.max(0.167, Math.abs(Math.cos(backMaskAngle * Math.PI / 180))),
+            );
 
           masteryShape.style.left = `${shapeLeft}px`;
           masteryShape.style.top = `${shapeTop}px`;
           masteryShape.style.width = `${shapeWidth}px`;
           masteryShape.style.height = `${shapeHeight}px`;
           masteryShape.style.opacity = String(layoutReveal);
+          masteryShape.style.visibility = layoutReveal > 0.001 ? 'visible' : 'hidden';
           masteryShape.style.setProperty(
             '--mastery-front-scale-x',
             String(shapeWidth / 1300),
@@ -1651,55 +2142,32 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           insideRiftControls.style.left = `${shapeLeft + (shapeWidth - insideRiftControls.offsetWidth) / 2}px`;
           insideRiftControls.style.top = `${shapeTop + shapeHeight - insideRiftControls.offsetHeight}px`;
 
-          masteryParallaxStrength = layoutReveal
-            * (1 - smoothMasteryProgress(clampMasteryProgress((progress - 0.82) / 0.12)));
-          requestMasteryParallax();
-
           const insideRevealProgress = smoothMasteryProgress(
             clampMasteryProgress((progress - 0.88) / 0.1),
           );
-          renderTextReveal(insideRiftRevealElements, progress, {
-            offset: 0.87,
-            stagger: 0.015,
-            duration: 0.1,
-          });
+          insideTextReveal.setVisible(progress >= 0.87);
           gsap.set(insideRiftControls, { autoAlpha: insideRevealProgress });
           insideRiftControls.style.pointerEvents = insideRevealProgress > 0.9 ? 'auto' : 'none';
         };
 
         renderMasteryReveal(0);
 
-        const masteryRevealTween = gsap.to(masteryRevealState, {
-          progress: 1,
-          duration: 1,
-          ease: 'none',
-          paused: true,
-          onUpdate: () => renderMasteryReveal(masteryRevealState.progress),
+        addSectionScrollRenderer(masterySection, (progress) => {
+          masteryRevealState.progress = progress;
+          renderMasteryReveal(progress);
         });
 
-        ScrollTrigger.create({
-          trigger: masterySection,
-          start: 'top top',
-          end: 'bottom bottom',
-          animation: masteryRevealTween,
-          scrub: true,
-          invalidateOnRefresh: true,
-          onRefresh: () => renderMasteryReveal(masteryRevealState.progress),
-        });
-
-        const insideExitState = { progress: 0 };
         const renderInsideExit = () => {
           const scale = getSiteScale();
-          const stageRect = siteStage.getBoundingClientRect();
-          const scrollTopInStage = -stageRect.top / scale;
-          const insideSectionRect = getStageRect(insideRiftSection);
+          const scrollTopInStage = getSiteStageScrollTop();
+          const insideSectionRect = getStageOffsetRect(insideRiftSection);
 
           if (scrollTopInStage < insideSectionRect.top - 1) return;
 
-          const targetRect = getStageRect(insideRiftTarget);
+          const targetRect = getStageOffsetRect(insideRiftTarget);
           const viewportHeight = window.innerHeight / scale;
           const scrollTopInInside = scrollTopInStage - insideSectionRect.top;
-          const holdDistance = viewportHeight * 0.3;
+          const holdDistance = viewportHeight * 0.65;
           const holdOffset = Math.min(
             holdDistance,
             Math.max(0, scrollTopInInside),
@@ -1709,6 +2177,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             (scrollTopInInside - holdDistance) / exitDistance,
           );
           const exitEase = smoothMasteryProgress(exitProgress);
+          insideTextReveal.setVisible(exitProgress < 0.1);
           const exitOpacity = 1 - smoothMasteryProgress(
             clampMasteryProgress((exitProgress - 0.08) / 0.82),
           );
@@ -1721,20 +2190,29 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             + holdOffset
             - shapeLead;
 
+          masteryShape.style.left = `${targetRect.left}px`;
           masteryShape.style.top = `${shapeTop}px`;
+          masteryShape.style.width = `${targetRect.width}px`;
+          masteryShape.style.height = `${targetRect.height}px`;
           masteryShape.style.opacity = String(exitOpacity);
+          masteryShape.style.visibility = exitOpacity > 0.001 ? 'visible' : 'hidden';
+          masteryShape.style.setProperty('--mastery-front-opacity', '0');
+          masteryShape.style.setProperty('--mastery-back-opacity', '1');
+          masteryShape.style.setProperty('--mastery-back-scale-x', String(targetRect.width / 1850));
+          masteryShape.style.setProperty('--mastery-back-scale-y', String(targetRect.height / 924));
+          masteryShape.style.setProperty('--mastery-front-mask-rotate', '-90deg');
+          masteryShape.style.setProperty('--mastery-back-mask-rotate', '0deg');
+          masteryShape.style.setProperty('--mastery-front-content-scale-x', '1');
+          masteryShape.style.setProperty('--mastery-back-content-scale-x', '1');
           masteryShape.style.setProperty(
             '--inside-exit-mask-rotate-z',
             `${(15 * exitEase).toFixed(3)}deg`,
           );
           masteryShape.style.setProperty(
             '--inside-exit-content-rotate-z',
-            `${(-15 * exitEase).toFixed(3)}deg`,
+            '0deg',
           );
           masteryShape.style.setProperty('--inside-exit-content-scale', '1');
-
-          masteryParallaxStrength = 1.25 * exitEase;
-          requestMasteryParallax();
 
           insideRiftHeader.style.top = `${insideSectionRect.top + 40 + holdOffset}px`;
           insideRiftHeader.style.opacity = String(exitOpacity);
@@ -1744,23 +2222,17 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           gsap.set(insideRiftControls, { autoAlpha: controlsOpacity });
         };
 
-        const insideExitTween = gsap.to(insideExitState, {
-          progress: 1,
-          duration: 1,
-          ease: 'none',
-          paused: true,
-          onUpdate: renderInsideExit,
-        });
+        addSectionScrollRenderer(insideRiftSection, (progress, phase) => {
+          if (phase === 'before') return;
 
-        ScrollTrigger.create({
-          trigger: insideRiftSection,
-          start: 'top top',
-          end: 'bottom bottom',
-          animation: insideExitTween,
-          scrub: true,
-          invalidateOnRefresh: true,
-          onRefresh: renderInsideExit,
-          onLeaveBack: () => renderMasteryReveal(masteryRevealState.progress),
+          renderInsideExit();
+
+          if (phase === 'after' || progress >= 1) {
+            masteryShape.style.opacity = '0';
+            masteryShape.style.visibility = 'hidden';
+            insideRiftHeader.style.opacity = '0';
+            gsap.set(insideRiftControls, { autoAlpha: 0 });
+          }
         });
       }
 
@@ -1768,6 +2240,8 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const elements = [...section.querySelectorAll('[data-standard-reveal]')];
         const faqContent = section.querySelector('[data-faq-content]');
         const faqStage = section.querySelector('.faq__stage');
+        const faqScene = section.querySelector('[data-faq-scene]');
+        const faqHeader = section.querySelector('.faq__header');
         const faqSupport = faqContent?.querySelector('.faq__support');
         const faqItems = faqContent
           ? [...faqContent.querySelectorAll('.faq-item')]
@@ -1775,80 +2249,188 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         if (elements.length === 0) return;
 
         const revealState = { progress: 0 };
+        let faqTravel = 0;
+
+        const updateFaqGeometry = () => {
+          if (!faqContent || !faqStage || !faqScene || !faqHeader || !siteStage) return;
+
+          const scale = Number.parseFloat(
+            getComputedStyle(siteStage).getPropertyValue('--site-scale'),
+          ) || 1;
+          const viewportHeight = window.innerHeight / scale;
+          const contentBottom = faqContent.offsetTop + faqContent.offsetHeight;
+          const headerBottom = faqHeader.offsetTop + faqHeader.offsetHeight;
+          const naturalBottom = Math.max(contentBottom, headerBottom);
+          const bottomGap = viewportHeight * 0.1;
+          const minimumScrollDistance = viewportHeight * 1.05;
+
+          faqTravel = Math.max(0, naturalBottom + bottomGap - viewportHeight);
+          const scrollDistance = Math.max(minimumScrollDistance, faqTravel);
+          section.style.setProperty('--faq-scroll-distance', `${scrollDistance}px`);
+        };
+
+        updateFaqGeometry();
+        if (section.matches('.site-footer')) {
+          // Keep footer copy readable even if the page is restored close to the
+          // bottom before ScrollTrigger has completed its first refresh.
+          gsap.set(elements, { autoAlpha: 1, yPercent: 0, filter: 'none' });
+          if (reduceTextMotion) {
+            gsap.set(elements, { autoAlpha: 1, yPercent: 0, filter: 'none' });
+          } else {
+            ScrollTrigger.create({
+              trigger: section,
+              start: 'top 96%',
+              once: true,
+              onEnter: () => {
+                gsap.fromTo(
+                  elements,
+                  { autoAlpha: 0, yPercent: 50, filter: 'none' },
+                  {
+                    autoAlpha: 1,
+                    yPercent: 0,
+                    filter: 'none',
+                    duration: 0.62,
+                    stagger: 0.08,
+                    ease: 'power2.out',
+                    overwrite: true,
+                  },
+                );
+              },
+            });
+          }
+          return;
+        }
         prepareTextReveal(elements);
         renderTextReveal(elements, 0);
         if (faqContent) {
           gsap.set(faqContent, { autoAlpha: 1, y: 0, filter: 'none' });
-          if (faqStage) gsap.set(faqStage, { autoAlpha: 1, filter: 'blur(0px)' });
+          if (faqStage) gsap.set(faqStage, { autoAlpha: 1, filter: 'none' });
           if (faqSupport) {
-            gsap.set(faqSupport, { autoAlpha: 0, y: 28, filter: 'blur(5px)' });
+            gsap.set(faqSupport, {
+              autoAlpha: 0,
+              y: 28,
+              filter: 'none',
+            });
           }
-          gsap.set(faqItems, { autoAlpha: 0, y: 34, filter: 'blur(5px)' });
+          gsap.set(faqItems, {
+            autoAlpha: 0,
+            y: 34,
+            filter: 'none',
+          });
         }
 
+        const useStaticStandardReveal = reduceTextMotion;
         const renderStandardReveal = (progress) => {
-          renderTextReveal(elements, progress);
+          const visualProgress = useStaticStandardReveal
+            ? 1
+            : faqContent
+              ? clampTextProgress(progress)
+              : progress;
+          renderTextReveal(elements, visualProgress, faqContent
+            ? { offset: 0.03, stagger: 0.045, duration: 0.32, disableFilter: true }
+            : undefined);
 
           if (faqContent) {
+            if (faqScene) {
+              faqScene.style.setProperty(
+                '--faq-scroll-y',
+                `${(-faqTravel * smoothTextProgress(clampTextProgress(progress / 0.84))).toFixed(2)}px`,
+              );
+            }
+
             const supportReveal = smoothTextProgress(
-              clampTextProgress((progress - 0.14) / 0.22),
+              clampTextProgress((visualProgress - 0.12) / 0.32),
             );
 
             if (faqSupport) {
               gsap.set(faqSupport, {
                 autoAlpha: supportReveal,
                 y: 28 * (1 - supportReveal),
-                filter: `blur(${(5 * (1 - supportReveal)).toFixed(2)}px)`,
+                filter: 'none',
               });
             }
 
             faqItems.forEach((item, index) => {
               const itemReveal = smoothTextProgress(
-                clampTextProgress((progress - 0.18 - index * 0.055) / 0.22),
+                clampTextProgress((visualProgress - 0.15 - index * 0.055) / 0.34),
               );
 
               gsap.set(item, {
                 autoAlpha: itemReveal,
                 y: 34 * (1 - itemReveal),
-                filter: `blur(${(5 * (1 - itemReveal)).toFixed(2)}px)`,
+                filter: 'none',
               });
             });
 
             if (faqStage) {
-              const faqExit = reduceTextMotion
-                ? 0
-                : smoothTextProgress(clampTextProgress((progress - 0.66) / 0.34));
+              // Hold the FAQ until the Arsenal frame is already entering.
+              // Their overlap is derived from the section heights, so this
+              // stays consistent across viewport heights without device rules.
+              const faqExit = smoothTextProgress(
+                clampTextProgress((progress - 0.68) / 0.32),
+              );
               gsap.set(faqStage, {
                 autoAlpha: 1 - faqExit,
-                filter: `blur(${(4 * faqExit).toFixed(2)}px)`,
+                filter: 'none',
               });
             }
           }
         };
 
-        if (reduceTextMotion) {
-          renderStandardReveal(1);
+        if (useStaticStandardReveal) {
+          renderStandardReveal(0);
+        }
+
+        if (useStaticStandardReveal && !faqContent) {
           return;
         }
 
-        const revealTween = gsap.to(revealState, {
-          progress: 1,
-          duration: 1,
-          ease: 'none',
-          paused: true,
-          onUpdate: () => renderStandardReveal(revealState.progress),
-        });
-
         const isFaq = section.matches('.faq');
-        ScrollTrigger.create({
-          trigger: section,
-          start: isFaq ? 'top top' : 'top 90%',
-          end: isFaq || section.matches('.site-footer') ? 'bottom bottom' : 'top -110%',
-          animation: revealTween,
-          scrub: true,
-          invalidateOnRefresh: true,
-          onRefresh: () => renderStandardReveal(revealState.progress),
-        });
+        if (isFaq) {
+          addSectionScrollRenderer(section, (progress) => {
+            revealState.progress = progress;
+            renderStandardReveal(progress);
+          });
+        }
+
+        if (!isFaq) {
+          const revealTween = gsap.to(revealState, {
+            progress: 1,
+            duration: 1,
+            ease: 'none',
+            paused: true,
+            onUpdate: () => renderStandardReveal(revealState.progress),
+          });
+
+          ScrollTrigger.create({
+            trigger: section,
+            start: 'top 90%',
+            end: 'top -110%',
+            animation: revealTween,
+            scrub: scrollScrub,
+            invalidateOnRefresh: true,
+            onRefresh: () => {
+              renderStandardReveal(revealState.progress);
+            },
+          });
+        }
+
+        if (isFaq && faqContent) {
+          let faqResizeTimer;
+          const refreshFaqGeometry = () => {
+            window.clearTimeout(faqResizeTimer);
+            faqResizeTimer = window.setTimeout(() => {
+              updateFaqGeometry();
+              syncSiteShellHeight();
+              ScrollTrigger.refresh(true);
+            }, 90);
+          };
+
+          const faqResizeObserver = new ResizeObserver(refreshFaqGeometry);
+          faqResizeObserver.observe(faqContent);
+          document.fonts?.ready.then(refreshFaqGeometry);
+          window.addEventListener('resize', refreshFaqGeometry);
+        }
       });
 
       if (arsenalSection && arsenalFrame && arsenalRows.length > 0) {
@@ -1861,8 +2443,9 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         prepareTextReveal(arsenalRevealElements);
 
         const renderArsenal = (progress) => {
+          const animationProgress = clampArsenalProgress((progress - 0.04) / 0.96);
           const frameReveal = smoothArsenalProgress(
-            clampArsenalProgress(progress / 0.36),
+            clampArsenalProgress(progress / 0.32),
           );
           const frameInsetX = 35 * frameReveal;
           const frameInsetY = 30 * frameReveal;
@@ -1876,7 +2459,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             scale: 1.045 - 0.045 * frameReveal,
           });
 
-          renderTextReveal(arsenalRevealElements, progress, { offset: 0.36 });
+          renderTextReveal(arsenalRevealElements, animationProgress, { offset: 0.34 });
 
           arsenalRows.forEach((row, rowIndex) => {
             const cards = [...row.querySelectorAll('[data-arsenal-card]')];
@@ -1886,9 +2469,9 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               const revealOrder = direction === 1
                 ? cardIndex
                 : cards.length - 1 - cardIndex;
-              const revealStart = 0.36 + rowIndex * 0.025 + revealOrder * 0.007;
+              const revealStart = 0.35 + rowIndex * 0.025 + revealOrder * 0.007;
               const revealProgress = smoothArsenalProgress(
-                clampArsenalProgress((progress - revealStart) / 0.38),
+                clampArsenalProgress((animationProgress - revealStart) / 0.5),
               );
               const rotation = direction * 180 * (1 - revealProgress);
 
@@ -1902,7 +2485,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
         if (prefersReducedMotion) {
           gsap.set(arsenalFrame, {
-            autoAlpha: 1,
+            autoAlpha: 0,
             top: 30,
             right: 35,
             bottom: 30,
@@ -1915,27 +2498,40 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               card.style.setProperty('--arsenal-card-rotate-y', '0deg');
             });
           });
-        } else {
-          renderArsenal(0);
-
-          const arsenalTween = gsap.to(arsenalState, {
-            progress: 1,
-            duration: 1,
-            ease: 'none',
-            paused: true,
-            onUpdate: () => renderArsenal(arsenalState.progress),
-          });
-
           ScrollTrigger.create({
             trigger: arsenalSection,
             start: 'top top',
             end: 'bottom bottom',
-            animation: arsenalTween,
-            scrub: true,
-            invalidateOnRefresh: true,
-            onRefresh: () => renderArsenal(arsenalState.progress),
+            onEnter: () => gsap.set(arsenalFrame, { autoAlpha: 1 }),
+            onEnterBack: () => gsap.set(arsenalFrame, { autoAlpha: 1 }),
+            onLeaveBack: () => gsap.set(arsenalFrame, { autoAlpha: 0 }),
+          });
+        } else {
+          renderArsenal(0);
+
+          addSectionScrollRenderer(arsenalSection, (progress) => {
+            arsenalState.progress = progress;
+            renderArsenal(progress);
           });
         }
+      }
+
+      const refreshLayout = () => {
+        window.requestAnimationFrame(() => {
+          syncSiteShellHeight();
+          ScrollTrigger.refresh(true);
+          requestSectionScrollRender();
+        });
+      };
+
+      // Intrinsic image dimensions keep layout stable, so animation geometry
+      // no longer waits for every gallery/card bitmap to download and decode.
+      // Refresh immediately, once fonts settle, and once more after load.
+      refreshLayout();
+      document.fonts?.ready.then(refreshLayout);
+      if (document.readyState !== 'complete') {
+        window.addEventListener('load', refreshLayout, { once: true });
+      }
       }
     </script>
   </body>

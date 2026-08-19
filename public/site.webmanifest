@@ -1,0 +1,17 @@
+{
+  "name": "Prisma Rift",
+  "short_name": "Prisma Rift",
+  "description": "A tactical 1v1 strategy card battler set in Aethra.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#080b11",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
