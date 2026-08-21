@@ -103,9 +103,14 @@ const responsiveMaskVariables = [
     <script is:inline>
       document.documentElement.classList.add('js', 'is-preloading');
       window.__prismaLoaderStartedAt = performance.now();
-      if (new URLSearchParams(window.location.search).get('renderer') === 'webgl') {
+      // WebGL is the shipped experience. Keep the CSS renderer only as an
+      // explicit diagnostic fallback instead of silently using it whenever
+      // the URL does not contain a query parameter.
+      if (new URLSearchParams(window.location.search).get('renderer') !== 'css') {
         document.documentElement.dataset.renderer = 'webgl';
         document.documentElement.classList.add('webgl-requested');
+      } else {
+        document.documentElement.dataset.renderer = 'css-fallback';
       }
     </script>
     <link rel="canonical" href={canonicalUrl} />
@@ -1002,7 +1007,7 @@ const responsiveMaskVariables = [
 
     <script>
       const renderer = new URLSearchParams(window.location.search).get('renderer');
-      if (renderer === 'webgl') {
+      if (renderer !== 'css') {
         document.documentElement.dataset.renderer = 'webgl';
         // The opening transition now uses WebGL as well, so its lightweight
         // renderer must be ready on the first frame. The heavier Game Modes
