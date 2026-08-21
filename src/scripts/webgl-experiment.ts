@@ -1131,6 +1131,8 @@ const bootPersistentRenderer = async () => {
   galleryCopy.className = 'webgl-gallery-copy';
   galleryCopy.setAttribute('aria-hidden', 'true');
   galleryCopy.innerHTML = '<div class="webgl-gallery-copy__inner"><h3></h3><p></p></div>';
+  galleryCopy.style.opacity = '0';
+  galleryCopy.style.visibility = 'hidden';
   document.body.append(galleryCopy);
   const galleryCopyTitle = galleryCopy.querySelector<HTMLElement>('h3');
   const galleryCopyBody = galleryCopy.querySelector<HTMLElement>('p');
@@ -1441,13 +1443,16 @@ const bootPersistentRenderer = async () => {
       frame.gradientOpacity,
     );
 
+    const backIsVisible = faceIsVisible(frame.back);
     const copyRect = frame.back.rect;
     galleryCopy.style.left = `${copyRect.left}px`;
     galleryCopy.style.top = `${copyRect.top}px`;
     galleryCopy.style.width = `${copyRect.width}px`;
     galleryCopy.style.height = `${copyRect.height}px`;
-    galleryCopy.style.opacity = String(frame.copyOpacity * Math.min(1, frame.back.opacity));
-    galleryCopy.style.visibility = frame.copyOpacity > 0.001 && frame.back.opacity > 0.001
+    galleryCopy.style.opacity = String(
+      backIsVisible ? frame.copyOpacity * Math.min(1, frame.back.opacity) : 0,
+    );
+    galleryCopy.style.visibility = backIsVisible && frame.copyOpacity > 0.001
       ? 'visible'
       : 'hidden';
 
