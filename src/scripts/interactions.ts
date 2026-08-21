@@ -339,6 +339,60 @@ const initSiteMenu = () => {
 
   let isOpen = false;
   let previouslyFocused: HTMLElement | null = null;
+  let menuScrollFrame = 0;
+
+  const cancelMenuScroll = () => {
+    if (!menuScrollFrame) return;
+    window.cancelAnimationFrame(menuScrollFrame);
+    menuScrollFrame = 0;
+  };
+
+  const animateMenuScroll = (requestedDestination: number) => {
+    cancelMenuScroll();
+
+    const start = window.scrollY;
+    const maximumScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const destination = Math.max(0, Math.min(requestedDestination, maximumScroll));
+    const distance = destination - start;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion || Math.abs(distance) < 2) {
+      window.scrollTo(0, destination);
+      return;
+    }
+
+    // Long story sections can be tens of thousands of pixels apart. Native
+    // smooth scrolling crosses those distances too abruptly, so cap a
+    // distance-aware duration and use a gentle quintic acceleration curve.
+    const duration = Math.max(900, Math.min(1800, 760 + Math.abs(distance) * 0.055));
+    const startedAt = performance.now();
+    const easeInOutQuint = (progress: number) => (
+      progress < 0.5
+        ? 16 * progress ** 5
+        : 1 - ((-2 * progress + 2) ** 5) / 2
+    );
+
+    const update = (time: number) => {
+      const progress = Math.min(1, (time - startedAt) / duration);
+      window.scrollTo(0, start + distance * easeInOutQuint(progress));
+
+      if (progress < 1) {
+        menuScrollFrame = window.requestAnimationFrame(update);
+      } else {
+        menuScrollFrame = 0;
+      }
+    };
+
+    menuScrollFrame = window.requestAnimationFrame(update);
+  };
+
+  window.addEventListener('wheel', cancelMenuScroll, { passive: true });
+  window.addEventListener('touchstart', cancelMenuScroll, { passive: true });
+  window.addEventListener('keydown', (event) => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+      cancelMenuScroll();
+    }
+  });
 
   const focusableElements = () => [
     toggle,
@@ -386,7 +440,45 @@ const initSiteMenu = () => {
 
     event.preventDefault();
     setOpen(false, false);
-    window.setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    window.setTimeout(() => {
+      const authoredProgress = Number.parseFloat(link.dataset.menuProgress ?? '');
+      const usesDesktopTimeline = window.matchMedia('(min-width: 1025px)').matches
+        && Number.isFinite(authoredProgress);
+
+      if (!usesDesktopTimeline) {
+        animateMenuScroll(window.scrollY + target.getBoundingClientRect().top);
+        return;
+      }
+
+      const stage = document.querySelector<HTMLElement>('[data-site-stage]');
+      if (!stage) {
+        animateMenuScroll(window.scrollY + target.getBoundingClientRect().top);
+        return;
+      }
+
+      const getLayoutOffsetTop = (element: HTMLElement, ancestor: HTMLElement) => {
+        let top = 0;
+        let node: HTMLElement | null = element;
+
+        while (node && node !== ancestor) {
+          top += node.offsetTop;
+          node = node.offsetParent as HTMLElement | null;
+        }
+
+        return top;
+      };
+
+      const stageRect = stage.getBoundingClientRect();
+      const renderedScale = stageRect.width / Math.max(1, stage.offsetWidth);
+      const stageDocumentTop = window.scrollY + stageRect.top;
+      const sectionStart = stageDocumentTop + getLayoutOffsetTop(target, stage) * renderedScale;
+      const sectionHeight = target.offsetHeight * renderedScale;
+      const sectionEnd = Math.max(sectionStart + 1, sectionStart + sectionHeight - window.innerHeight);
+      const progress = Math.max(0, Math.min(authoredProgress, 1));
+      const destination = sectionStart + (sectionEnd - sectionStart) * progress;
+
+      animateMenuScroll(destination);
+    }, 80);
   });
 
   document.addEventListener('keydown', (event) => {
