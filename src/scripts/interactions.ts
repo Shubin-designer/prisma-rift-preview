@@ -46,14 +46,16 @@ const initTabGroup = ({
   const root = document.querySelector<HTMLElement>(rootSelector);
   if (!root) return;
 
-  const tabs = [...root.querySelectorAll<HTMLButtonElement>(tabSelector)];
-  // Desktop animation reparents visual panels into the shared stage.
-  // Keep tab state connected regardless of the panel's current parent.
+  // Desktop animation can move the controls and visual panels into fixed
+  // viewport layers. Resolve every member globally so the group keeps one
+  // state and one set of listeners after that move.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(tabSelector)];
   const panels = [...document.querySelectorAll<HTMLElement>(panelSelector)];
   const copies = [...document.querySelectorAll<HTMLElement>(copySelector)];
   let currentIndex = Math.max(0, tabs.findIndex((tab) => tab.classList.contains('is-active')));
 
   const activate = (index: number, moveFocus = false) => {
+    const previousIndex = currentIndex;
     currentIndex = Math.max(0, Math.min(index, tabs.length - 1));
 
     panels.forEach((panel, panelIndex) => {
@@ -74,6 +76,18 @@ const initTabGroup = ({
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
     });
+
+    if (root.matches('[data-mastery-tabs]')) {
+      window.dispatchEvent(new CustomEvent('mastery:change', {
+        detail: { index: currentIndex },
+      }));
+    }
+
+    if (root.matches('[data-chroma-slider]') && previousIndex !== currentIndex) {
+      window.dispatchEvent(new CustomEvent('chroma:change', {
+        detail: { from: previousIndex, index: currentIndex },
+      }));
+    }
 
     if (moveFocus) tabs[currentIndex]?.focus();
   };
@@ -96,6 +110,147 @@ const initTabGroup = ({
 
   initHorizontalSwipe(root, (direction) => {
     activate(currentIndex + direction);
+  });
+};
+
+const initChromaWaveTransition = () => {
+  // The desktop WebGL hero renderer performs the same wave in its shader.
+  // Keep the canvas implementation as the responsive tablet/mobile path.
+  const usesWebGL = (
+    new URLSearchParams(window.location.search).get('renderer') === 'webgl'
+    || document.documentElement.dataset.renderer === 'webgl'
+  );
+  if (
+    usesWebGL
+    && window.matchMedia('(min-width: 1025px)').matches
+  ) return;
+
+  const root = document.querySelector<HTMLElement>('[data-chroma-slider]');
+  const stage = root?.querySelector<HTMLElement>('.chroma-stage');
+  const slides = [...document.querySelectorAll<HTMLElement>('[data-chroma-slide]')];
+  if (!root || !stage || slides.length === 0) return;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeFrame = 0;
+  let activeCanvas: HTMLCanvasElement | null = null;
+
+  const stop = () => {
+    if (activeFrame) window.cancelAnimationFrame(activeFrame);
+    activeFrame = 0;
+    activeCanvas?.remove();
+    activeCanvas = null;
+  };
+
+  const drawSlide = (
+    context: CanvasRenderingContext2D,
+    slide: HTMLElement,
+    stageRect: DOMRect,
+    width: number,
+    height: number,
+  ) => {
+    const scaleX = width / Math.max(1, stageRect.width);
+    const scaleY = height / Math.max(1, stageRect.height);
+    slide.querySelectorAll<HTMLImageElement>('img').forEach((image) => {
+      if (!image.complete || image.naturalWidth === 0) return;
+      const rect = image.getBoundingClientRect();
+      context.drawImage(
+        image,
+        (rect.left - stageRect.left) * scaleX,
+        (rect.top - stageRect.top) * scaleY,
+        rect.width * scaleX,
+        rect.height * scaleY,
+      );
+    });
+  };
+
+  window.addEventListener('chroma:change', (event) => {
+    if (reduceMotion) return;
+    const detail = (event as CustomEvent<{ from: number; index: number }>).detail;
+    const fromSlide = slides[detail?.from];
+    const toSlide = slides[detail?.index];
+    if (!fromSlide || !toSlide || fromSlide === toSlide) return;
+
+    stop();
+    const stageRect = stage.getBoundingClientRect();
+    if (stageRect.width < 2 || stageRect.height < 2) return;
+
+    // Keep the backing surface at the layout resolution. The site stage is
+    // already scaled as a whole, so increasing this by devicePixelRatio would
+    // add fill-rate cost without adding visible detail.
+    const width = Math.max(1, Math.round(stage.clientWidth));
+    const height = Math.max(1, Math.round(stage.clientHeight));
+    const fromBuffer = document.createElement('canvas');
+    const toBuffer = document.createElement('canvas');
+    fromBuffer.width = toBuffer.width = width;
+    fromBuffer.height = toBuffer.height = height;
+    const fromContext = fromBuffer.getContext('2d');
+    const toContext = toBuffer.getContext('2d');
+    if (!fromContext || !toContext) return;
+    drawSlide(fromContext, fromSlide, stageRect, width, height);
+    drawSlide(toContext, toSlide, stageRect, width, height);
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'chroma-wave-canvas';
+    canvas.width = width;
+    canvas.height = height;
+    canvas.setAttribute('aria-hidden', 'true');
+    stage.append(canvas);
+    const context = canvas.getContext('2d');
+    if (!context) {
+      canvas.remove();
+      return;
+    }
+
+    activeCanvas = canvas;
+    const startedAt = performance.now();
+    const duration = 760;
+    const sliceHeight = Math.max(4, Math.round(height / 170));
+
+    const renderWave = (time: number) => {
+      const linear = Math.min(1, (time - startedAt) / duration);
+      const progress = linear * linear * (3 - 2 * linear);
+      const strength = Math.sin(progress * Math.PI);
+      context.clearRect(0, 0, width, height);
+
+      for (let y = 0; y < height; y += sliceHeight) {
+        const sourceHeight = Math.min(sliceHeight, height - y);
+        const normalizedY = y / Math.max(1, height);
+        const wave = Math.sin(normalizedY * Math.PI * 7 - progress * Math.PI * 5);
+        const ripple = Math.sin(normalizedY * Math.PI * 17 + progress * Math.PI * 3);
+        const displacement = (wave * 26 + ripple * 5) * strength;
+        const showIncoming = progress >= 0.5;
+        const buffer = showIncoming ? toBuffer : fromBuffer;
+        const offset = showIncoming ? -displacement * 0.72 : displacement;
+
+        // Swap the complete slide at peak distortion. There is no directional
+        // curtain and no frame containing two complete Champions.
+        context.globalAlpha = 1;
+        context.drawImage(
+          buffer,
+          0,
+          y,
+          width,
+          sourceHeight,
+          offset,
+          y,
+          width,
+          sourceHeight,
+        );
+      }
+      context.globalAlpha = 1;
+
+      if (linear < 1) {
+        activeFrame = window.requestAnimationFrame(renderWave);
+        return;
+      }
+      // Keep the fully rendered destination canvas for one additional paint.
+      // The active DOM slide is already present beneath it, so removing the
+      // canvas on the next frame produces a seamless handoff instead of a
+      // one-frame flash of the dark Chroma stage background.
+      activeFrame = window.requestAnimationFrame(stop);
+    };
+
+    activeFrame = window.requestAnimationFrame(renderWave);
   });
 };
 
@@ -122,6 +277,9 @@ const initInsideRiftSlider = () => {
     if (current) current.textContent = String(currentIndex + 1).padStart(2, '0');
     if (previous) previous.disabled = currentIndex === 0;
     if (next) next.disabled = currentIndex === slides.length - 1;
+    window.dispatchEvent(new CustomEvent('inside-rift:change', {
+      detail: { index: currentIndex },
+    }));
   };
 
   previous?.addEventListener('click', () => show(currentIndex - 1));
@@ -291,6 +449,8 @@ const initAutoHideHeaderControls = () => {
     window.requestAnimationFrame(update);
   }, { passive: true });
 };
+
+initChromaWaveTransition();
 
 initTabGroup({
   rootSelector: '[data-chroma-slider]',

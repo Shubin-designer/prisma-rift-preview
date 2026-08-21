@@ -55,6 +55,183 @@ html.menu-open body {
   overscroll-behavior: none;
 }
 
+html.is-preloading,
+html.is-preloading body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.site-preloader {
+  --loader-progress: 0%;
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: none;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  color: #09090d;
+  isolation: isolate;
+  pointer-events: auto;
+}
+
+.js .site-preloader {
+  display: grid;
+}
+
+.site-preloader[hidden] {
+  display: none;
+}
+
+.site-preloader__curtain {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.site-preloader__mask-hole {
+  transform: rotate(45deg) scale(0.01);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 1000ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.site-preloader__center {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  transition: opacity 260ms ease, transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.site-preloader__center p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.site-preloader__mark {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border: 2px solid currentColor;
+  transform: rotate(45deg);
+  animation: preloader-mark-pulse 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.site-preloader__mark::before,
+.site-preloader__mark::after,
+.site-preloader__mark span {
+  position: absolute;
+  content: "";
+}
+
+.site-preloader__mark::before {
+  inset: 8px;
+  border: 1px solid currentColor;
+  opacity: 0.55;
+}
+
+.site-preloader__mark::after {
+  inset: 22px;
+  background: currentColor;
+}
+
+.site-preloader__mark span:first-child {
+  top: 50%;
+  right: -10px;
+  left: -10px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.site-preloader__mark span:last-child {
+  top: -10px;
+  bottom: -10px;
+  left: 50%;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.site-preloader__progress {
+  position: absolute;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: max(24px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(9 9 13 / 30%);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: opacity 220ms ease, transform 320ms ease;
+}
+
+.site-preloader__progress::before {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: var(--loader-progress);
+  height: 2px;
+  background: currentColor;
+  content: "";
+  transition: width 160ms linear;
+}
+
+.site-preloader__progress output {
+  min-width: 2ch;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.is-revealing .site-preloader__mask-hole {
+  transform: rotate(45deg) scale(22);
+}
+
+.is-revealing .site-preloader__center,
+.is-revealing .site-preloader__progress {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+@keyframes preloader-mark-pulse {
+  0%,
+  100% {
+    transform: rotate(45deg) scale(0.92);
+  }
+
+  50% {
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-preloader__mask-hole,
+  .site-preloader__center,
+  .site-preloader__progress {
+    transition-duration: 1ms;
+  }
+
+  .site-preloader__mark {
+    animation: none;
+  }
+}
+
 body::before {
   position: fixed;
   z-index: 0;
@@ -91,6 +268,38 @@ a {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+.prisma-reveal-line-mask {
+  display: block;
+  overflow: hidden;
+  /* Milford's italic overhangs (notably Y, S and punctuation) extend beyond
+     the font metrics. Give SplitText masks a little invisible safe area so
+     those glyphs are never clipped, while the negative margin preserves the
+     original layout and line spacing. */
+  padding: 0.1em 0.18em 0.14em;
+  margin: -0.1em -0.18em -0.14em;
+}
+
+@supports (overflow: clip) {
+  .prisma-reveal-line-mask {
+    overflow: clip;
+  }
+}
+
+.prisma-reveal-line {
+  display: block;
+  will-change: transform, opacity;
+}
+
+.text-nowrap {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prisma-reveal-line {
+    will-change: auto;
+  }
 }
 
 .skip-link {
@@ -145,10 +354,10 @@ a {
   --hero-card-parallax-y: 0px;
   position: absolute;
   z-index: 7;
-  top: 35px;
-  left: 35px;
-  width: 1850px;
-  height: calc(var(--first-screen-height) - 70px);
+  top: 32px;
+  left: 32px;
+  width: 1856px;
+  height: calc(var(--first-screen-height) - 64px);
   overflow: visible;
   perspective: 8000px;
   perspective-origin: 50% 50%;
@@ -180,8 +389,10 @@ a {
 
 .hero__face--front {
   background: #080b11;
-  clip-path: url("#hero-front-rounded-mask");
-  -webkit-clip-path: url("#hero-front-rounded-mask");
+  clip-path: none;
+  mask: var(--hero-mask-desktop) center / 100% 100% no-repeat;
+  -webkit-clip-path: none;
+  -webkit-mask: var(--hero-mask-desktop) center / 100% 100% no-repeat;
   transform: rotateY(0deg) translateZ(1px);
   opacity: var(--hero-front-face-opacity, 1);
 }
@@ -210,7 +421,7 @@ a {
   top: 50%;
   left: 50%;
   width: 1850px;
-  height: var(--hero-scene-height, calc(var(--first-screen-height) - 70px));
+  height: var(--hero-scene-height, calc(var(--first-screen-height) - 64px));
   transform: translate(-50%, -50%) scale(var(--hero-scene-scale)) scaleX(var(--hero-scene-facing-scale-x, 1));
   transform-origin: center;
   will-change: transform;
@@ -341,25 +552,17 @@ a {
 .hero-back__body {
   position: absolute;
   z-index: 1;
-  top: 58.1%;
-  left: 0;
-  width: 100%;
-  height: 41.9%;
+  top: calc(58.1% - 2px);
+  left: -2px;
+  width: calc(100% + 4px);
+  height: calc(41.9% + 4px);
   background: #d8dff3;
   transform: translateY(var(--hero-back-panel-y, 110%));
   will-change: transform;
-  clip-path: polygon(
-    0 0,
-    53.08% 0,
-    74.23% 23.97%,
-    100% 23.97%,
-    100% 100%,
-    74.04% 100%,
-    64.42% 89.73%,
-    34.81% 89.73%,
-    27.12% 100%,
-    0 100%
-  );
+  clip-path: none;
+  mask: var(--duel-body-mask-desktop) center / 100% 100% no-repeat;
+  -webkit-clip-path: none;
+  -webkit-mask: var(--duel-body-mask-desktop) center / 100% 100% no-repeat;
 }
 
 .hero-back__copy {
@@ -700,12 +903,31 @@ a {
   position: absolute;
   z-index: 8;
   top: 325px;
-  left: 448px;
+  left: 50%;
   width: 1024px;
   height: 430px;
   text-align: center;
-  transform: translateZ(0);
+  transform: translate3d(-50%, 0, 0);
   will-change: top, opacity;
+}
+
+@media (min-width: 1025px) {
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-copy h1 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: max-content;
+  }
+
+  .hero-copy h1 span {
+    width: max-content;
+  }
 }
 
 .hero-copy h1 {
@@ -905,22 +1127,14 @@ a {
   position: absolute;
   z-index: 1;
   top: 405px;
-  left: 0;
-  width: 520px;
+  left: -2px;
+  width: 524px;
   height: 292px;
   background: #d8dff3;
-  clip-path: polygon(
-    0 0,
-    276px 0,
-    386px 70px,
-    520px 70px,
-    520px 292px,
-    385px 292px,
-    335px 262px,
-    181px 262px,
-    141px 292px,
-    0 292px
-  );
+  clip-path: none;
+  mask: var(--duel-body-mask-desktop) center / 100% 100% no-repeat;
+  -webkit-clip-path: none;
+  -webkit-mask: var(--duel-body-mask-desktop) center / 100% 100% no-repeat;
 }
 
 .play-card__copy {
@@ -951,12 +1165,12 @@ a {
 }
 
 .play-card--core .play-card__copy {
-  top: 501px;
-  height: 116px;
+  top: 453px;
+  height: 164px;
 }
 
 .play-card--core .play-card__copy h3 {
-  min-height: 48px;
+  min-height: 96px;
 }
 
 .chromas {
@@ -992,6 +1206,15 @@ a {
   will-change: opacity;
 }
 
+.webgl-chroma-ui {
+  position: fixed;
+  z-index: 52;
+  inset: auto;
+  transform-origin: center;
+  pointer-events: none;
+  will-change: top, left, opacity, transform;
+}
+
 .chroma-slide {
   position: absolute;
   z-index: 0;
@@ -1006,6 +1229,16 @@ a {
   opacity: 1;
   visibility: visible;
   transition-delay: 0s;
+}
+
+.chroma-wave-canvas {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .chroma-slide__background,
@@ -1151,17 +1384,19 @@ a {
   z-index: 4;
   top: var(--chroma-content-inset);
   left: 110px;
-  width: 620px;
+  width: 760px;
   color: #fff;
   overflow: visible;
 }
 
 .chromas__heading p {
   margin: 0;
+  width: max-content;
   font-size: 16px;
   font-weight: 500;
   line-height: 19px;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .chromas__heading h2 {
@@ -1501,6 +1736,15 @@ a {
   text-transform: uppercase;
 }
 
+@media (min-width: 1025px) {
+  /* These are authored display lines, not text that should be reflowed from
+     provisional Safari font metrics. Keeping them intact also prevents a
+     DevTools resize from changing the composition after first paint. */
+  .card-purpose__header h2 {
+    white-space: nowrap;
+  }
+}
+
 .card-purpose__intro {
   width: 748px;
   margin: 12px auto 0;
@@ -1761,8 +2005,10 @@ a {
   width: 1300px;
   height: 703.6px;
   overflow: hidden;
-  clip-path: path("M 7.07 12.93 L 12.93 7.07 Q 20 0 30 0 L 150 0 Q 160 0 168.47 5.32 L 221.53 38.68 Q 230 44 240 44 L 1270 44 Q 1280 44 1287.07 51.07 L 1292.93 56.93 Q 1300 64 1300 74 L 1300 592 Q 1300 602 1292.93 609.07 L 1287.07 614.93 Q 1280 622 1270 622 L 1070 622 Q 1060 622 1052.25 628.32 L 967.75 697.28 Q 960 703.6 950 703.6 L 30 703.6 Q 20 703.6 12.93 696.53 L 7.07 690.67 Q 0 683.6 0 673.6 L 0 30 Q 0 20 7.07 12.93 Z");
-  -webkit-clip-path: path("M 7.07 12.93 L 12.93 7.07 Q 20 0 30 0 L 150 0 Q 160 0 168.47 5.32 L 221.53 38.68 Q 230 44 240 44 L 1270 44 Q 1280 44 1287.07 51.07 L 1292.93 56.93 Q 1300 64 1300 74 L 1300 592 Q 1300 602 1292.93 609.07 L 1287.07 614.93 Q 1280 622 1270 622 L 1070 622 Q 1060 622 1052.25 628.32 L 967.75 697.28 Q 960 703.6 950 703.6 L 30 703.6 Q 20 703.6 12.93 696.53 L 7.07 690.67 Q 0 683.6 0 673.6 L 0 30 Q 0 20 7.07 12.93 Z");
+  clip-path: none;
+  mask: var(--game-modes-mask-desktop) center / 100% 100% no-repeat;
+  -webkit-clip-path: none;
+  -webkit-mask: var(--game-modes-mask-desktop) center / 100% 100% no-repeat;
   opacity: var(--mastery-front-opacity);
   transform: scale(var(--mastery-front-scale-x, 1), var(--mastery-front-scale-y, 1)) rotateY(var(--mastery-front-mask-rotate, 0deg)) translateZ(1px);
   transform-origin: center;
@@ -1785,8 +2031,10 @@ a {
   height: 924px;
   overflow: hidden;
   background: #23202e;
-  clip-path: path("M 14 0 L 306 0 Q 320 0 330.84 8.86 L 424.16 85.14 Q 435 94 449 94 L 1401 94 Q 1415 94 1425.84 85.14 L 1519.16 8.86 Q 1530 0 1544 0 L 1836 0 Q 1850 0 1850 14 L 1850 910 Q 1850 924 1836 924 L 1174 924 Q 1160 924 1147.3 918.11 L 1062.7 878.89 Q 1050 873 1036 873 L 814 873 Q 800 873 787.3 878.89 L 702.7 918.11 Q 690 924 676 924 L 14 924 Q 0 924 0 910 L 0 14 Q 0 0 14 0 Z");
-  -webkit-clip-path: path("M 14 0 L 306 0 Q 320 0 330.84 8.86 L 424.16 85.14 Q 435 94 449 94 L 1401 94 Q 1415 94 1425.84 85.14 L 1519.16 8.86 Q 1530 0 1544 0 L 1836 0 Q 1850 0 1850 14 L 1850 910 Q 1850 924 1836 924 L 1174 924 Q 1160 924 1147.3 918.11 L 1062.7 878.89 Q 1050 873 1036 873 L 814 873 Q 800 873 787.3 878.89 L 702.7 918.11 Q 690 924 676 924 L 14 924 Q 0 924 0 910 L 0 14 Q 0 0 14 0 Z");
+  clip-path: none;
+  mask: var(--inside-rift-mask-desktop) center / 100% 100% no-repeat;
+  -webkit-clip-path: none;
+  -webkit-mask: var(--inside-rift-mask-desktop) center / 100% 100% no-repeat;
   opacity: var(--mastery-back-opacity);
   transform: scale(var(--mastery-back-scale-x, 1), var(--mastery-back-scale-y, 1)) rotateY(var(--mastery-back-mask-rotate, 90deg)) translateZ(1px) rotateZ(var(--inside-exit-mask-rotate-z));
   transform-origin: center;
@@ -2050,6 +2298,239 @@ a {
   transition: opacity 320ms ease, visibility 0s linear 320ms;
 }
 
+.webgl-persistent-canvas {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.webgl-hero-canvas {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.webgl-hero-ready.webgl-hero-foreground .webgl-hero-canvas {
+  z-index: 51;
+}
+
+.webgl-command-copy {
+  position: fixed;
+  z-index: 52;
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  transform-origin: top left;
+  pointer-events: none;
+  will-change: top, left, opacity, transform;
+}
+
+.webgl-command-copy h3 {
+  font-family: "Milford Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 0.96;
+}
+
+.webgl-hero-ready .site-stage {
+  z-index: 3;
+}
+
+@media (min-width: 1025px) {
+  /* WebGL owns the complete visual sequence from the opening scene through
+     Command Your Deck and Chroma. DOM layers retain only accessible copy,
+     controls and the dark readability shade. */
+  .webgl-hero-ready .hero__rotator {
+    visibility: hidden !important;
+  }
+
+  .webgl-hero-ready .hero__face--front,
+  .webgl-hero-ready .hero__face--back,
+  .webgl-hero-ready .hero__face--chroma,
+  .webgl-hero-ready .hero-back__image-wrap,
+  .webgl-hero-ready .chroma-stage {
+    background: transparent !important;
+  }
+
+  .webgl-hero-ready .hero__scene,
+  .webgl-hero-ready .play-card--deck .play-card__image-wrap,
+  .webgl-hero-ready .play-card--deck .play-card__body,
+  .webgl-hero-ready .chroma-slide__background,
+  .webgl-hero-ready .chroma-slide__hero,
+  .webgl-hero-ready .chromas__shade {
+    visibility: hidden !important;
+  }
+
+  /* WebGL owns all three faces. Only fixed accessible copy and controls remain
+     in the DOM, and their rects come from the same frame as the renderer. */
+  .webgl-hero-ready .hero-back__image-wrap img,
+  .webgl-hero-ready .hero-back__body,
+  .webgl-hero-ready .hero-back__copy:not(.webgl-command-copy) {
+    visibility: hidden !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Responsive WebGL keeps the opening artwork continuous until it reaches
+     the first How It Plays card. The DOM retains copy and layout only. */
+  .webgl-hero-ready .hero__face--front,
+  .webgl-hero-ready .play-card--deck .play-card__image-wrap,
+  .webgl-hero-ready .how-it-plays {
+    background: transparent !important;
+  }
+
+  .webgl-hero-ready .hero__scene,
+  .webgl-hero-ready .play-card--deck .play-card__image-wrap img,
+  .webgl-hero-ready .play-card--deck .play-card__body {
+    visibility: hidden !important;
+  }
+}
+
+.webgl-stencil-ready .site-stage {
+  z-index: 3;
+}
+
+.webgl-stencil-ready .rift-mastery__stage {
+  background: transparent;
+}
+
+.webgl-stencil-ready .inside-rift {
+  background: transparent;
+}
+
+/* The fixed canvas sits behind the DOM stage. An opaque incoming FAQ stage
+   would otherwise wipe the WebGL card from the bottom before its own exit has
+   finished. The page background already supplies the same base colour. */
+.webgl-stencil-ready .faq__stage {
+  background: transparent;
+}
+
+.webgl-stencil-ready .faq__stage::before {
+  opacity: 0;
+}
+
+.webgl-stencil-ready .mastery-shape__face--front,
+.webgl-stencil-ready .mastery-shape__face--back,
+.webgl-stencil-ready .mastery-shape__front-canvas,
+.webgl-stencil-ready .mastery-shape__back-canvas {
+  overflow: visible;
+  background: none !important;
+  clip-path: none;
+  -webkit-clip-path: none;
+}
+
+.webgl-stencil-ready .mastery-panel,
+.webgl-stencil-ready .mastery-panel__mask,
+.webgl-stencil-ready .mastery-panel__overflow-layer {
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.webgl-stencil-ready .mastery-panel__arena,
+.webgl-stencil-ready .inside-rift__slide img {
+  opacity: 0 !important;
+}
+
+/* Do not let the legacy faces paint fallback fills above the WebGL canvas.
+   In particular, the Practice and Dungeon panel backgrounds otherwise look
+   like a dark card before their WebGL texture becomes visible. */
+.webgl-stencil-ready .mastery-shape__front-canvas,
+.webgl-stencil-ready .mastery-shape__back-canvas {
+  visibility: hidden !important;
+}
+
+@media (min-width: 1025px) {
+  .webgl-stencil-ready .mastery-shape__rotator {
+    /* Keep the DOM box as the animation/measurement proxy, but remove every
+       legacy face from painting beneath the WebGL silhouette. This eliminates
+       the thin dark contour that could show through around the SVG edge. */
+    visibility: hidden !important;
+  }
+}
+
+.webgl-stencil-ready .inside-rift__slide {
+  z-index: 1;
+  transition-duration: 680ms, 0s;
+}
+
+.webgl-stencil-ready .inside-rift__caption {
+  /* The original caption lives inside the legacy CSS-rotated face. WebGL uses
+     a stable viewport overlay after the mask has completed its turn. */
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+.webgl-stencil-ready .inside-rift__slide::after {
+  /* The gallery shade is composed inside the WebGL shader so it always uses
+     the exact same stencil as the image during rotation and exit. */
+  opacity: 0;
+  transition: none;
+}
+
+.webgl-gallery-copy {
+  position: fixed;
+  z-index: 51;
+  overflow: hidden;
+  color: #fff;
+  pointer-events: none;
+  will-change: top, left, width, height, opacity;
+}
+
+.webgl-stencil-ready .inside-rift__controls {
+  z-index: 52;
+}
+
+.webgl-gallery-copy__inner {
+  position: absolute;
+  right: 64px;
+  bottom: 64px;
+  left: 64px;
+  width: min(680px, calc(100% - 128px));
+}
+
+.webgl-gallery-copy h3 {
+  margin: 0;
+  font-family: "Milford Condensed", sans-serif;
+  font-size: 48px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 0.96;
+  text-transform: uppercase;
+}
+
+.webgl-gallery-copy p {
+  margin: 16px 0 0;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+@media (max-width: 1024px) {
+  .webgl-gallery-copy__inner {
+    right: 24px;
+    bottom: 24px;
+    left: 24px;
+    width: calc(100% - 48px);
+  }
+
+  .webgl-gallery-copy h3 {
+    font-size: clamp(32px, 6vw, 48px);
+  }
+
+  .webgl-gallery-copy p {
+    font-size: clamp(14px, 2.4vw, 18px);
+  }
+}
+
 .inside-rift__slide.is-active {
   opacity: 1;
   visibility: visible;
@@ -2244,7 +2725,7 @@ a {
   position: absolute;
   top: 50px;
   left: 50%;
-  width: 1100px;
+  width: 1280px;
   height: auto;
   text-align: center;
   transform: translateX(-50%);
@@ -2649,24 +3130,19 @@ a {
   display: block;
   width: 1850px;
   height: 468px;
-}
-
-.site-footer__panel path {
-  fill: #e4e4e4;
-}
-
-.site-footer__panel--tablet {
-  display: none;
+  background: #e4e4e4;
+  mask: var(--footer-mask-desktop) center / 100% 100% no-repeat;
+  -webkit-mask: var(--footer-mask-desktop) center / 100% 100% no-repeat;
 }
 
 .site-footer__cta {
   position: absolute;
   top: 86px;
-  left: 574px;
+  left: 500px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 772px;
+  width: 920px;
   height: auto;
   text-align: center;
 }
@@ -2783,6 +3259,7 @@ a {
 
 /* Milford is supplied as a single bold italic display face. */
 .site-stage :is(h1, h2, h3),
+.webgl-chroma-ui :is(h1, h2, h3),
 .site-footer :is(h1, h2, h3) {
   font-family: "Milford Condensed", sans-serif;
   font-style: italic;
@@ -2793,8 +3270,60 @@ a {
 }
 
 .site-stage :is(h1, h2, h3) > span,
+.webgl-chroma-ui :is(h1, h2, h3) > span,
 .site-footer :is(h1, h2, h3) > span {
   overflow: visible;
+}
+
+/* Safari clips Milford's italic overhang inside SplitText line masks more
+   aggressively than Chromium. These headings sit well inside their section
+   masks, so allowing their generated line wrappers to overflow is safe and
+   prevents cropped punctuation and letter tops. */
+:is(.chromas__heading, .faq__header, .site-footer__cta) .prisma-reveal-line-mask {
+  padding: 0.18em 0.5em 0.24em;
+  margin: -0.18em -0.5em -0.24em;
+  overflow: visible !important;
+}
+
+:is(.chromas__heading, .faq__header, .site-footer__cta) :is(h1, h2, h3) {
+  padding: 0.08em 0.24em 0.14em;
+  margin-right: -0.24em;
+  margin-left: -0.24em;
+  overflow: visible !important;
+}
+
+:is(.chromas__heading, .faq__header, .site-footer__cta) .prisma-reveal-line {
+  width: calc(100% + 1em) !important;
+  padding: 0.08em 0.5em 0.16em;
+  margin: -0.08em -0.5em -0.16em;
+  box-sizing: border-box;
+  overflow: visible !important;
+}
+
+.chromas__heading h2 span {
+  padding-right: 0.55em;
+}
+
+.faq h2 > span {
+  width: calc(100% + 1em);
+  margin-left: -0.5em;
+  padding: 0.08em 0.5em 0.16em;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+/* The footer is reached after several pinned/zoomed scenes. Safari can miss
+   the final SplitText trigger after such a long document, leaving its title
+   at opacity zero. Keep the footer copy deterministic in that browser. */
+.is-safari .site-footer__cta :is(
+  [data-standard-reveal],
+  .prisma-reveal-line,
+  .prisma-reveal-line-mask
+) {
+  visibility: visible !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
 }
 
 .site-footer a:focus-visible {
@@ -2885,6 +3414,13 @@ a {
     transform: none;
   }
 
+  .hero__face--front {
+    clip-path: url("#hero-front-tablet-responsive-mask");
+    mask: none;
+    -webkit-clip-path: url("#hero-front-tablet-responsive-mask");
+    -webkit-mask: none;
+  }
+
   .hero__scene {
     width: 100%;
     height: 970px;
@@ -2950,6 +3486,7 @@ a {
     align-items: center;
     width: calc(100% - 80px);
     height: auto;
+    transform: none;
   }
 
   .hero-copy h1 {
@@ -3102,10 +3639,15 @@ a {
   }
 
   .play-card__body {
-    top: 648px;
-    width: 100%;
-    height: 232px;
-    clip-path: polygon(0 0, 38% 0, 53% 24%, 100% 24%, 100% 100%, 74% 100%, 64% 90%, 35% 90%, 27% 100%, 0 100%);
+    top: auto;
+    bottom: 0;
+    width: calc(100% + 4px);
+    height: auto;
+    aspect-ratio: 728 / 292;
+    clip-path: none;
+    mask-image: var(--duel-body-mask-tablet);
+    -webkit-clip-path: none;
+    -webkit-mask-image: var(--duel-body-mask-tablet);
   }
 
   .play-card__copy,
@@ -3126,8 +3668,12 @@ a {
   }
 
   .hero-back__body {
-    top: 68.94%;
-    height: 31.06%;
+    top: auto;
+    bottom: 0;
+    height: auto;
+    aspect-ratio: 728 / 292;
+    mask-image: var(--duel-body-mask-tablet);
+    -webkit-mask-image: var(--duel-body-mask-tablet);
   }
 
   .hero-back__copy {
@@ -3500,8 +4046,10 @@ a {
     inset: 0;
     overflow: hidden;
     border-radius: 0;
-    clip-path: url("#mastery-front-mobile-mask");
-    -webkit-clip-path: url("#mastery-front-mobile-mask");
+    clip-path: none;
+    mask: var(--game-modes-mask-tablet) center / 100% 100% no-repeat;
+    -webkit-clip-path: none;
+    -webkit-mask: var(--game-modes-mask-tablet) center / 100% 100% no-repeat;
     opacity: 1;
     transform: none;
   }
@@ -3556,10 +4104,12 @@ a {
     width: calc(100% - 40px);
     height: 507px;
     overflow: hidden;
-    border-radius: 20px;
     background: #23202e;
-    clip-path: inset(0 round 20px);
+    clip-path: none;
+    mask: var(--inside-rift-mask-tablet) center / 100% 100% no-repeat;
     opacity: 1;
+    -webkit-clip-path: none;
+    -webkit-mask: var(--inside-rift-mask-tablet) center / 100% 100% no-repeat;
     transform: none;
     touch-action: pan-y;
   }
@@ -3573,7 +4123,7 @@ a {
 
   .inside-rift__caption {
     right: 20px;
-    bottom: 22px;
+    bottom: 38px;
     left: 20px;
     width: calc(100% - 40px);
   }
@@ -3584,8 +4134,8 @@ a {
 
   .inside-rift__caption p {
     margin-top: 12px;
-    font-size: 20px;
-    line-height: 24px;
+    font-size: 18px;
+    line-height: 22px;
   }
 
   .inside-rift__controls {
@@ -3773,16 +4323,13 @@ a {
     margin-top: 0;
   }
 
-  .site-footer__panel--desktop {
-    display: none;
-  }
-
-  .site-footer__panel--tablet {
-    display: block;
+  .site-footer__panel {
     top: 20px;
     left: 20px;
     width: calc(100% - 40px);
     height: 600px;
+    mask-image: var(--footer-mask-tablet);
+    -webkit-mask-image: var(--footer-mask-tablet);
   }
 
   .site-footer__cta {
@@ -3892,15 +4439,18 @@ a {
 
   .hero {
     top: 20px;
-    left: 16px;
-    width: calc(100% - 32px);
+    left: 20px;
+    right: 20px;
+    width: auto;
     height: calc(100% - 40px);
   }
 
   .hero__face--front {
     border-radius: 0;
-    clip-path: url("#hero-front-mobile-mask");
-    -webkit-clip-path: url("#hero-front-mobile-mask");
+    clip-path: url("#hero-front-mobile-responsive-mask");
+    mask: none;
+    -webkit-clip-path: url("#hero-front-mobile-responsive-mask");
+    -webkit-mask: none;
   }
 
   .hero__scene {
@@ -4040,15 +4590,19 @@ a {
   }
 
   .play-card__body {
-    top: 65%;
-    height: 35%;
-    clip-path: url("#play-card-mobile-body-mask");
-    -webkit-clip-path: url("#play-card-mobile-body-mask");
+    top: auto;
+    bottom: 0;
+    height: auto;
+    aspect-ratio: 343 / 210;
+    clip-path: none;
+    mask-image: var(--duel-body-mask-mobile);
+    -webkit-clip-path: none;
+    -webkit-mask-image: var(--duel-body-mask-mobile);
   }
 
   .play-card__copy,
   .play-card--core .play-card__copy {
-    top: 72%;
+    top: 68%;
     left: 16px;
     width: calc(100% - 32px);
   }
@@ -4071,10 +4625,14 @@ a {
   }
 
   .hero-back__body {
-    top: 65%;
-    height: 35%;
-    clip-path: url("#play-card-mobile-body-mask");
-    -webkit-clip-path: url("#play-card-mobile-body-mask");
+    top: auto;
+    bottom: 0;
+    height: auto;
+    aspect-ratio: 343 / 210;
+    clip-path: none;
+    mask-image: var(--duel-body-mask-mobile);
+    -webkit-clip-path: none;
+    -webkit-mask-image: var(--duel-body-mask-mobile);
   }
 
   .hero-back__copy {
@@ -4202,8 +4760,10 @@ a {
   }
 
   .rift-cta h2 {
+    width: 100%;
     font-size: 44px;
     line-height: 48px;
+    text-wrap: balance;
   }
 
   .rift-cta__subtitle {
@@ -4388,13 +4948,15 @@ a {
     height: auto;
     margin-top: 16px;
     max-width: 100%;
-    aspect-ratio: 343 / 568;
+    aspect-ratio: 343 / 488;
   }
 
   .mastery-shape__face--front {
     border-radius: 0;
-    clip-path: url("#mastery-front-mobile-mask");
-    -webkit-clip-path: url("#mastery-front-mobile-mask");
+    clip-path: none;
+    mask-image: var(--game-modes-mask-mobile);
+    -webkit-clip-path: none;
+    -webkit-mask-image: var(--game-modes-mask-mobile);
   }
 
   .inside-rift {
@@ -4434,11 +4996,13 @@ a {
     height: auto;
     margin-top: 28px;
     aspect-ratio: 343 / 507;
+    mask-image: var(--inside-rift-mask-mobile);
+    -webkit-mask-image: var(--inside-rift-mask-mobile);
   }
 
   .inside-rift__caption {
     right: 16px;
-    bottom: 20px;
+    bottom: 34px;
     left: 16px;
     width: calc(100% - 32px);
   }
@@ -4450,8 +5014,8 @@ a {
 
   .inside-rift__caption p {
     margin-top: 12px;
-    font-size: 16px;
-    line-height: 19px;
+    font-size: 15px;
+    line-height: 18px;
   }
 
   .inside-rift__controls {
@@ -4613,15 +5177,46 @@ a {
     height: 660px;
   }
 
-  .site-footer__panel--tablet {
+  .site-footer__panel {
+    --footer-top-cap: calc(7.157vw - 2.291px);
+    --footer-bottom-cap: calc(7.931vw - 2.538px);
     top: 20px;
     left: 16px;
     width: calc(100% - 32px);
-    height: 620px;
+    height: calc(100% - 40px);
+    aspect-ratio: auto;
+    background: linear-gradient(#e4e4e4 0 0) center var(--footer-top-cap) / 100%
+      calc(100% - var(--footer-top-cap) - var(--footer-bottom-cap)) no-repeat;
+    mask: none;
+    -webkit-mask: none;
+  }
+
+  .site-footer__panel::before,
+  .site-footer__panel::after {
+    position: absolute;
+    right: 0;
+    left: 0;
+    display: block;
+    background: #e4e4e4;
+    content: "";
+  }
+
+  .site-footer__panel::before {
+    top: 0;
+    height: var(--footer-top-cap);
+    mask: var(--footer-mask-mobile) top center / 100% auto no-repeat;
+    -webkit-mask: var(--footer-mask-mobile) top center / 100% auto no-repeat;
+  }
+
+  .site-footer__panel::after {
+    bottom: 0;
+    height: var(--footer-bottom-cap);
+    mask: var(--footer-mask-mobile) bottom center / 100% auto no-repeat;
+    -webkit-mask: var(--footer-mask-mobile) bottom center / 100% auto no-repeat;
   }
 
   .site-footer__cta {
-    top: 80px;
+    top: 60px;
     left: 32px;
     width: calc(100% - 64px);
     transform: none;
@@ -4647,7 +5242,7 @@ a {
   }
 
   .site-footer__nav {
-    top: 276px;
+    top: 280px;
     left: 32px;
     flex-flow: row wrap;
     justify-content: center;
@@ -4671,7 +5266,7 @@ a {
   }
 
   .site-footer__legal {
-    top: 364px;
+    top: 360px;
     left: 48px;
     width: calc(100% - 96px);
     height: 236px;
@@ -4687,6 +5282,83 @@ a {
   :root {
     --menu-width: min(70vw, 615px);
     --menu-padding: 32px;
+  }
+}
+
+@media (min-width: 320px) and (max-width: 767.98px) {
+  .hero {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+
+  /* Keep one continuous SVG coordinate system throughout the complete mobile
+     hero range. Previously the 600px page breakpoint swapped this scene to
+     tablet pixels while the card was still using mobile gutters. */
+  .hero__face--front {
+    border-radius: 0;
+    clip-path: url("#hero-front-mobile-responsive-mask");
+    mask: none;
+    -webkit-clip-path: url("#hero-front-mobile-responsive-mask");
+    -webkit-mask: none;
+  }
+
+  .hero__scene {
+    width: 100%;
+    height: 100%;
+    transform: translate(-50%, -50%);
+  }
+
+  .hero__background {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: none;
+  }
+
+  .hero__platform {
+    bottom: -4.3%;
+    left: -31.5%;
+    width: 177%;
+    height: auto;
+  }
+
+  .hero__character--one {
+    bottom: 0.25%;
+    left: -7%;
+    width: 30.6%;
+    height: auto;
+  }
+
+  .hero__character--two {
+    bottom: 0;
+    left: 4%;
+    width: 49%;
+    height: auto;
+  }
+
+  .hero__shadow {
+    bottom: 5.8%;
+    left: 51.6%;
+    width: 20.7%;
+    height: auto;
+  }
+
+  .hero__character--three {
+    bottom: 8.9%;
+    left: 44.6%;
+    width: 34.7%;
+    height: auto;
+  }
+
+  .hero__character--four {
+    right: -1px;
+    bottom: 0.65%;
+    left: auto;
+    width: 25.7%;
+    height: auto;
   }
 }
 

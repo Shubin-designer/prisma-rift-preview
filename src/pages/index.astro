@@ -1,6 +1,21 @@
 ---
 import '../styles/global.css';
 import { siteConfig } from '../config/site';
+import heroDesktopMaskUrl from '../../hero-desktop.svg?url';
+import heroTabletMaskUrl from '../../hero-tablet.svg?url';
+import heroMobileMaskUrl from '../../hero-mobile.svg?url';
+import footerDesktopMaskUrl from '../../footer-desktop.svg?url';
+import footerTabletMaskUrl from '../../footer-tablet.svg?url';
+import footerMobileMaskUrl from '../../footer-mobile.svg?url';
+import duelBodyDesktopMaskUrl from '../../shape-card-duel-desktop.svg?url';
+import duelBodyTabletMaskUrl from '../../shape-card-duel-tablet.svg?url';
+import duelBodyMobileMaskUrl from '../../shape-card-duel-mobile.svg?url';
+import gameModesDesktopMaskUrl from '../../game-modes-desktop.svg?url';
+import gameModesTabletMaskUrl from '../../game-modes-tablet.svg?url';
+import gameModesMobileMaskUrl from '../../game-modes-mobile.svg?url';
+import insideRiftDesktopMaskUrl from '../../inside-rift-desktop.svg?url';
+import insideRiftTabletMaskUrl from '../../inside-rift-tablet.svg?url';
+import insideRiftMobileMaskUrl from '../../inside-rift-mobile.svg?url';
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? new URL('https://prismarift.com'));
 const socialImageUrl = new URL(siteConfig.socialImagePath, canonicalUrl);
@@ -56,10 +71,28 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
     cardIndex,
   })),
 }));
+
+const responsiveMaskVariables = [
+  `--hero-mask-desktop:url("${heroDesktopMaskUrl}")`,
+  `--hero-mask-tablet:url("${heroTabletMaskUrl}")`,
+  `--hero-mask-mobile:url("${heroMobileMaskUrl}")`,
+  `--footer-mask-desktop:url("${footerDesktopMaskUrl}")`,
+  `--footer-mask-tablet:url("${footerTabletMaskUrl}")`,
+  `--footer-mask-mobile:url("${footerMobileMaskUrl}")`,
+  `--duel-body-mask-desktop:url("${duelBodyDesktopMaskUrl}")`,
+  `--duel-body-mask-tablet:url("${duelBodyTabletMaskUrl}")`,
+  `--duel-body-mask-mobile:url("${duelBodyMobileMaskUrl}")`,
+  `--game-modes-mask-desktop:url("${gameModesDesktopMaskUrl}")`,
+  `--game-modes-mask-tablet:url("${gameModesTabletMaskUrl}")`,
+  `--game-modes-mask-mobile:url("${gameModesMobileMaskUrl}")`,
+  `--inside-rift-mask-desktop:url("${insideRiftDesktopMaskUrl}")`,
+  `--inside-rift-mask-tablet:url("${insideRiftTabletMaskUrl}")`,
+  `--inside-rift-mask-mobile:url("${insideRiftMobileMaskUrl}")`,
+].join(';');
 ---
 
 <!doctype html>
-<html lang={siteConfig.language}>
+<html lang={siteConfig.language} style={responsiveMaskVariables}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -67,6 +100,14 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
     <meta name="description" content={siteConfig.description} />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#ffffff" />
+    <script is:inline>
+      document.documentElement.classList.add('js', 'is-preloading');
+      window.__prismaLoaderStartedAt = performance.now();
+      if (new URLSearchParams(window.location.search).get('renderer') === 'webgl') {
+        document.documentElement.dataset.renderer = 'webgl';
+        document.documentElement.classList.add('webgl-requested');
+      }
+    </script>
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" hreflang="en" href={canonicalUrl} />
     <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
@@ -81,6 +122,8 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
       crossorigin
     />
     <link rel="preload" href="/fonts/TASAOrbiterDisplay-Regular.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/images/hero-bg.webp" as="image" type="image/webp" fetchpriority="high" />
+    <link rel="preload" href="/images/hero-2.webp" as="image" type="image/webp" fetchpriority="high" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteConfig.name} />
@@ -102,6 +145,37 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
   </head>
   <body>
+    <div class="site-preloader" role="status" aria-live="polite" aria-label="Loading Prisma Rift" data-preloader>
+      <svg
+        class="site-preloader__curtain"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <mask id="preloader-reveal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+            <rect width="100" height="100" fill="white" />
+            <rect class="site-preloader__mask-hole" x="43" y="43" width="14" height="14" rx="0.8" fill="black" />
+          </mask>
+        </defs>
+        <rect width="100" height="100" fill="#ff4f84" mask="url(#preloader-reveal-mask)" />
+      </svg>
+
+      <div class="site-preloader__center">
+        <div class="site-preloader__mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </div>
+        <p>Entering the Rift</p>
+      </div>
+
+      <div class="site-preloader__progress" aria-hidden="true">
+        <span>Loading</span>
+        <output data-preloader-progress>00</output>
+      </div>
+    </div>
+
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <svg class="shape-definitions" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
@@ -113,6 +187,21 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         </clipPath>
         <clipPath id="hero-front-mobile-mask" clipPathUnits="objectBoundingBox">
           <path d="M 0 0.02 Q 0 0 0.02 0 L 0.36 0 Q 0.375 0 0.388 0.012 L 0.426 0.048 Q 0.437 0.058 0.452 0.058 L 0.548 0.058 Q 0.563 0.058 0.574 0.048 L 0.612 0.012 Q 0.625 0 0.64 0 L 0.98 0 Q 1 0 1 0.02 L 1 0.93 Q 1 0.95 0.98 0.95 L 0.83 0.95 Q 0.812 0.95 0.801 0.965 L 0.78 0.993 Q 0.773 1 0.758 1 L 0.262 1 Q 0.247 1 0.237 0.99 L 0.205 0.962 Q 0.193 0.95 0.176 0.95 L 0.02 0.95 Q 0 0.95 0 0.93 Z" />
+        </clipPath>
+        <!-- Exact Figma contours normalized into the element's own bounding
+             box. Unlike CSS mask-image, these cannot retain the SVG's
+             intrinsic 343/728px raster size when the viewport changes. -->
+        <clipPath id="hero-front-mobile-responsive-mask" clipPathUnits="objectBoundingBox">
+          <path
+            transform="scale(0.002915451895044 0.001295336787565)"
+            d="M38.9931 738.316H20C8.95431 738.316 0 729.362 0 718.316V20C0 8.95431 8.95431 0 20 0H93.5072C100.078 0 106.229 3.22728 109.963 8.63356L126.537 32.6283C130.271 38.0345 136.422 41.2618 142.993 41.2618H200.246C206.831 41.2618 212.994 38.0208 216.725 32.5956L233.183 8.66626C236.915 3.24101 243.077 0 249.662 0H323C334.046 0 343 8.95431 343 20V718.316C343 729.362 334.046 738.316 323 738.316H304.007C299.187 738.316 294.529 740.057 290.89 743.218L263.404 767.098C259.766 770.259 255.107 772 250.287 772H92.7128C87.8926 772 83.2345 770.259 79.5957 767.098L52.1102 743.218C48.4714 740.057 43.8133 738.316 38.9931 738.316Z"
+          />
+        </clipPath>
+        <clipPath id="hero-front-tablet-responsive-mask" clipPathUnits="objectBoundingBox">
+          <path
+            transform="scale(0.001373626373626 0.001030927835052)"
+            d="M51.1849 903.602H20C8.9543 903.602 0 894.648 0 883.602V20.015C0 8.96343 8.96343 0.00670878 20.015 0.0149804L165.635 0.123972C173.725 0.130027 181.015 5.00894 184.104 12.4854L194.733 38.2061C197.825 45.6876 205.122 50.5676 213.217 50.5676H521.354C529.077 50.5676 536.111 46.1205 539.422 39.143L552.578 11.4246C555.889 4.4471 562.923 0 570.646 0H708C719.046 0 728 8.9543 728 20V883.602C728 894.648 719.046 903.602 708 903.602H676.815C673.538 903.602 670.311 904.407 667.418 905.947L551.492 967.654C548.599 969.194 545.372 970 542.095 970H185.905C182.628 970 179.401 969.194 176.508 967.654L60.5824 905.947C57.6894 904.407 54.4622 903.602 51.1849 903.602Z"
+          />
         </clipPath>
         <clipPath id="play-card-mobile-body-mask" clipPathUnits="objectBoundingBox">
           <path d="M 0 0.02 Q 0 0 0.02 0 L 0.36 0 Q 0.38 0 0.395 0.012 L 0.51 0.15 Q 0.525 0.18 0.56 0.18 L 0.98 0.18 Q 1 0.18 1 0.2 L 1 0.98 Q 1 1 0.98 1 L 0.75 1 Q 0.73 1 0.715 0.985 L 0.65 0.92 Q 0.635 0.9 0.61 0.9 L 0.39 0.9 Q 0.365 0.9 0.35 0.92 L 0.29 0.985 Q 0.275 1 0.25 1 L 0.02 1 Q 0 1 0 0.98 Z" />
@@ -166,15 +255,15 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           <div class="hero__rotator">
             <div class="hero__face hero__face--front">
               <div class="hero__scene">
-                <img class="hero__background" src="/images/hero-bg.webp" alt="" width="2048" height="1152" fetchpriority="high" decoding="async" />
+                <img class="hero__background" src="/images/hero-bg.webp" alt="" width="2048" height="1152" fetchpriority="high" loading="eager" decoding="async" />
                 <div class="hero__shade" aria-hidden="true"></div>
-                <img class="hero__platform" src="/images/hero-platform.webp" alt="" width="2048" height="374" decoding="async" />
+                <img class="hero__platform" src="/images/hero-platform.webp" alt="" width="2048" height="374" loading="eager" decoding="async" />
 
-                <img class="hero__character hero__character--one" src="/images/hero-1.webp" alt="" width="423" height="739" decoding="async" />
-                <img class="hero__character hero__character--two" src="/images/hero-2.webp" alt="" width="677" height="814" decoding="async" />
-                <img class="hero__shadow" src="/images/hero-3-shadow.webp" alt="" width="287" height="115" decoding="async" />
-                <img class="hero__character hero__character--three" src="/images/hero-3.webp" alt="" width="480" height="500" decoding="async" />
-                <img class="hero__character hero__character--four" src="/images/hero-4.webp" alt="" width="357" height="737" decoding="async" />
+                <img class="hero__character hero__character--one" src="/images/hero-1.webp" alt="" width="423" height="739" loading="eager" decoding="async" />
+                <img class="hero__character hero__character--two" src="/images/hero-2.webp" alt="" width="677" height="814" fetchpriority="high" loading="eager" decoding="async" />
+                <img class="hero__shadow" src="/images/hero-3-shadow.webp" alt="" width="287" height="115" loading="eager" decoding="async" />
+                <img class="hero__character hero__character--three" src="/images/hero-3.webp" alt="" width="480" height="500" loading="eager" decoding="async" />
+                <img class="hero__character hero__character--four" src="/images/hero-4.webp" alt="" width="357" height="737" loading="eager" decoding="async" />
               </div>
             </div>
 
@@ -197,7 +286,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                   data-chroma-slide="0"
                   aria-hidden="false"
                 >
-                  <img class="chroma-slide__background" src="/images/chroma-volt-bg.png" alt="" width="1860" height="1020" decoding="async" />
+                  <img class="chroma-slide__background" src="/images/chroma-volt-bg.webp" alt="" width="1860" height="1020" decoding="async" />
                   <div class="chroma-slide__arena" aria-hidden="true"></div>
                   <div class="chroma-slide__glow" aria-hidden="true"></div>
                   <img class="chroma-slide__hero" src="/images/chroma-volt-hero-v2.webp" alt="Volt Dynasty Champion" width="1050" height="1275" decoding="async" />
@@ -209,7 +298,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                   data-chroma-slide="1"
                   aria-hidden="true"
                 >
-                  <img class="chroma-slide__background" src="/images/chroma-ember-bg.png" alt="" width="1669" height="1020" decoding="async" />
+                  <img class="chroma-slide__background" src="/images/chroma-ember-bg.webp" alt="" width="1669" height="1020" decoding="async" />
                   <div class="chroma-slide__arena" aria-hidden="true"></div>
                   <div class="chroma-slide__glow" aria-hidden="true"></div>
                   <img class="chroma-slide__hero" src="/images/chroma-ember-hero-v2.webp" alt="Ember Legion Champion" width="1050" height="1676" decoding="async" />
@@ -221,7 +310,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                   data-chroma-slide="2"
                   aria-hidden="true"
                 >
-                  <img class="chroma-slide__background" src="/images/chroma-nova-bg.png" alt="" width="1860" height="1020" decoding="async" />
+                  <img class="chroma-slide__background" src="/images/chroma-nova-bg.webp" alt="" width="1860" height="1020" decoding="async" />
                   <div class="chroma-slide__arena" aria-hidden="true"></div>
                   <div class="chroma-slide__glow" aria-hidden="true"></div>
                   <img class="chroma-slide__hero" src="/images/chroma-nova-hero-v2.webp" alt="Nova Conclave Champion" width="1050" height="1431" decoding="async" />
@@ -233,7 +322,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                   data-chroma-slide="3"
                   aria-hidden="true"
                 >
-                  <img class="chroma-slide__background" src="/images/chroma-static-bg.png" alt="" width="1860" height="1020" decoding="async" />
+                  <img class="chroma-slide__background" src="/images/chroma-static-bg.webp" alt="" width="1860" height="1020" decoding="async" />
                   <div class="chroma-slide__arena" aria-hidden="true"></div>
                   <div class="chroma-slide__glow" aria-hidden="true"></div>
                   <img class="chroma-slide__hero" src="/images/chroma-static-hero-v2.webp" alt="Static Choir Champion" width="1050" height="1387" decoding="async" />
@@ -344,15 +433,14 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             <p class="how-it-plays__eyebrow"><span data-second-reveal>How it plays</span></p>
             <h2 id="how-it-plays-title"><span data-second-reveal>Duel on the Rift</span></h2>
             <p class="how-it-plays__intro">
-              <span data-second-reveal>Face another Champion on a floating shard of Aethra. Deploy your cards,</span>
-              <span data-second-reveal>unleash powerful abilities, and fight for control of the Prism Core.</span>
+              <span data-second-reveal>Face another Champion on a floating shard of Aethra. Deploy your cards,&nbsp;unleash powerful abilities, and fight for control of the Prism Core.</span>
             </p>
           </header>
 
           <div class="play-cards">
             <article class="play-card play-card--champion">
               <div class="play-card__image-wrap">
-                <img src="/images/how-it-plays-champion.png" alt="A Champion standing at the portal" width="520" height="484" decoding="async" />
+                <img src="/images/how-it-plays-champion.webp" alt="A Champion standing at the portal" width="520" height="484" decoding="async" />
               </div>
               <div class="play-card__body"></div>
               <div class="play-card__copy">
@@ -374,7 +462,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
             <article class="play-card play-card--core">
               <div class="play-card__image-wrap">
-                <img src="/images/how-it-plays-core.png" alt="The Prism Core surrounded by four beams" width="520" height="482" decoding="async" />
+                <img src="/images/how-it-plays-core.webp" alt="The Prism Core surrounded by four beams" width="520" height="482" decoding="async" />
               </div>
               <div class="play-card__body"></div>
               <div class="play-card__copy">
@@ -394,9 +482,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           <div class="rift-cta__content">
             <p class="rift-cta__eyebrow" data-rift-reveal>The Rift is open</p>
             <h2 id="rift-cta-title">
-              <span data-rift-reveal>Countless choices.</span>
-              <span data-rift-reveal>Two Champions.</span>
-              <span data-rift-reveal>One Rift—one world to&nbsp;remake.</span>
+              <span data-rift-reveal>Countless choices. Two Champions. One Rift—one world to&nbsp;remake.</span>
             </h2>
             <p class="rift-cta__subtitle" data-rift-reveal>
               Every duel brings the Prism Core closer to a new future. Make it yours.
@@ -495,7 +581,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               data-mastery-panel="0"
             >
               <div class="mastery-panel__mask">
-                <img class="mastery-panel__arena" src="/images/master-rift-arena.png" alt="A shattered Rift arena floating above the clouds" width="1300" height="704" decoding="async" />
+                <img class="mastery-panel__arena" src="/images/master-rift-arena.webp" alt="A shattered Rift arena floating above the clouds" width="1300" height="704" decoding="async" />
               </div>
               <div class="mastery-panel__overflow-layer" aria-hidden="true"></div>
             </article>
@@ -764,7 +850,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               <p data-arsenal-reveal>Build your arsenal</p>
               <h2 id="arsenal-title">
                 <span data-arsenal-reveal>A growing card&nbsp;pool.</span>
-                <span data-arsenal-reveal>Countless ways to&nbsp;win.</span>
+                <span data-arsenal-reveal>Countless ways <span class="text-nowrap">to&nbsp;win.</span></span>
               </h2>
               <p class="arsenal__intro" data-arsenal-reveal>
                 Collect units, abilities, and relics from across the four Chromas. Discover new synergies,
@@ -777,28 +863,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
     </main>
 
     <footer id="join" class="site-footer" data-standard-reveal-section>
-      <svg
-        class="site-footer__panel site-footer__panel--desktop"
-        viewBox="0 0 1850 468"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M 0 78 Q 0 56 22 56 L 102 56 Q 120 56 136 48 L 219 8 Q 235 0 253 0 L 1597 0 Q 1615 0 1631 8 L 1714 48 Q 1730 56 1748 56 L 1828 56 Q 1850 56 1850 78 L 1850 446 Q 1850 468 1828 468 L 1163 468 Q 1143 468 1125 458 L 1066 426 Q 1050 417 1032 417 L 820 417 Q 802 417 786 426 L 725 459 Q 707 468 687 468 L 22 468 Q 0 468 0 446 Z" />
-      </svg>
-
-      <svg
-        class="site-footer__panel site-footer__panel--tablet"
-        viewBox="0 0 728 600"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M42.7708 24.5483H20C8.9543 24.5483 0 33.5027 0 44.5483V580C0 591.046 8.95428 600 20 600H271.295C275.546 600 279.686 598.646 283.115 596.133L309.692 576.662C313.121 574.15 317.261 572.795 321.512 572.795H406.488C410.739 572.795 414.879 574.15 418.308 576.662L444.885 596.133C448.314 598.646 452.454 600 456.705 600H708C719.046 600 728 591.046 728 580V44.5483C728 33.5027 719.046 24.5483 708 24.5483H685.229C681.889 24.5483 678.603 23.7119 675.669 22.1154L639.502 2.43292C636.569 0.836426 633.282 0 629.942 0H98.058C94.7181 0 91.4313 0.836426 88.4977 2.43292L52.3311 22.1154C49.3975 23.7119 46.1107 24.5483 42.7708 24.5483Z" />
-      </svg>
+      <div class="site-footer__panel" aria-hidden="true"></div>
 
       <div class="site-footer__cta">
-        <h2 data-standard-reveal>The spectrum is&nbsp;waiting</h2>
+        <h2 data-standard-reveal>The spectrum <span class="text-nowrap">is&nbsp;waiting</span></h2>
         <p data-standard-reveal>Choose your Chroma. Win the Rift. Shape what Aethra becomes.</p>
         <a href={playUrl}><span>Join now</span></a>
       </div>
@@ -822,8 +890,127 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
     </div>
     </div>
 
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const preloader = document.querySelector('[data-preloader]');
+        const progressOutput = document.querySelector('[data-preloader-progress]');
+        if (!preloader || !progressOutput) {
+          root.classList.remove('is-preloading');
+          return;
+        }
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const startedAt = window.__prismaLoaderStartedAt ?? performance.now();
+        const minimumDuration = reduceMotion ? 0 : 900;
+        const maximumDuration = 5000;
+        const criticalImages = [...document.querySelectorAll('.hero__face--front img')];
+        const totalSteps = criticalImages.length + 1;
+        let completedSteps = 0;
+        let displayedProgress = 0;
+        let targetProgress = 0;
+        let progressFrame = 0;
+
+        const renderProgress = () => {
+          displayedProgress += (targetProgress - displayedProgress) * 0.16;
+          if (Math.abs(targetProgress - displayedProgress) < 0.2) displayedProgress = targetProgress;
+          const roundedProgress = Math.min(100, Math.round(displayedProgress));
+          progressOutput.value = String(roundedProgress).padStart(2, '0');
+          progressOutput.textContent = String(roundedProgress).padStart(2, '0');
+          preloader.style.setProperty('--loader-progress', `${roundedProgress}%`);
+
+          if (displayedProgress < targetProgress) {
+            progressFrame = window.requestAnimationFrame(renderProgress);
+          }
+        };
+
+        const updateProgress = () => {
+          completedSteps += 1;
+          targetProgress = Math.min(100, (completedSteps / totalSteps) * 100);
+          window.cancelAnimationFrame(progressFrame);
+          progressFrame = window.requestAnimationFrame(renderProgress);
+        };
+
+        const waitForImage = (image) => new Promise((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            updateProgress();
+            resolve();
+          };
+
+          if (image.complete) {
+            if (typeof image.decode === 'function') image.decode().catch(() => {}).finally(finish);
+            else finish();
+            return;
+          }
+
+          image.addEventListener('load', finish, { once: true });
+          image.addEventListener('error', finish, { once: true });
+        });
+
+        const imageReady = Promise.all(criticalImages.map(waitForImage));
+        const fontsReady = (document.fonts?.ready ?? Promise.resolve()).catch(() => {}).then(updateProgress);
+        const criticalReady = Promise.all([imageReady, fontsReady]);
+        const safetyTimeout = new Promise((resolve) => window.setTimeout(resolve, maximumDuration));
+
+        Promise.race([criticalReady, safetyTimeout]).then(() => {
+          const remainingMinimum = Math.max(0, minimumDuration - (performance.now() - startedAt));
+          window.setTimeout(() => {
+            targetProgress = 100;
+            displayedProgress = 100;
+            renderProgress();
+            root.classList.add('is-revealing');
+
+            window.setTimeout(() => {
+              preloader.hidden = true;
+              root.classList.remove('is-preloading', 'is-revealing');
+              root.classList.add('is-loaded');
+              window.dispatchEvent(new CustomEvent('prisma:loader-complete'));
+            }, reduceMotion ? 40 : 1100);
+          }, remainingMinimum);
+        });
+      })();
+    </script>
+
+    <script is:inline>
+      (() => {
+        const applyDesktopStageScale = () => {
+          if (window.matchMedia('(max-width: 1024px)').matches) return;
+          const stage = document.querySelector('[data-site-stage]');
+          if (!(stage instanceof HTMLElement)) return;
+
+          const scale = document.documentElement.clientWidth / 1920;
+          const viewportHeight = window.innerHeight / scale;
+          document.documentElement.style.setProperty('--site-scale', String(scale));
+          stage.style.setProperty('--site-scale', String(scale));
+          stage.style.setProperty('--first-screen-height', `${viewportHeight}px`);
+          stage.style.setProperty('--first-screen-scroll-height', `${viewportHeight * 2.5}px`);
+          stage.style.setProperty('--second-screen-scroll-height', `${viewportHeight * 3.6}px`);
+          stage.style.setProperty('--third-screen-hold-height', `${viewportHeight * 0.35}px`);
+        };
+
+        applyDesktopStageScale();
+        window.addEventListener('resize', applyDesktopStageScale, { passive: true });
+      })();
+    </script>
+
     <script>
       import '../scripts/interactions';
+    </script>
+
+    <script>
+      const renderer = new URLSearchParams(window.location.search).get('renderer');
+      if (renderer === 'webgl') {
+        document.documentElement.dataset.renderer = 'webgl';
+        // The opening transition now uses WebGL as well, so its lightweight
+        // renderer must be ready on the first frame. The heavier Game Modes
+        // textures are still deferred internally until that section is near.
+        import('../scripts/webgl-experiment').then(({ initWebGLExperiment }) => {
+          initWebGLExperiment();
+        });
+      }
     </script>
 
     <script>
@@ -831,10 +1018,13 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
       import 'lenis/dist/lenis.css';
       import { gsap } from 'gsap';
       import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      import { SplitText } from 'gsap/SplitText';
 
-      gsap.registerPlugin(ScrollTrigger);
+      gsap.registerPlugin(ScrollTrigger, SplitText);
+      window.addEventListener('prisma:loader-complete', () => ScrollTrigger.refresh(true), { once: true });
 
       const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+      document.documentElement.classList.toggle('is-safari', isSafari);
       const reduceTextMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const useSafeFilters = reduceTextMotion || isSafari;
       const useNormalizedTouchScroll = isSafari && ScrollTrigger.isTouch > 0;
@@ -845,61 +1035,86 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
       const tabletLayout = window.matchMedia('(max-width: 1024px)');
       const mobileLayout = window.matchMedia('(max-width: 599px)');
+      const mobileHeroMaskLayout = window.matchMedia('(max-width: 767.98px)');
 
       const reloadForLayoutChange = () => window.location.reload();
       tabletLayout.addEventListener('change', reloadForLayoutChange);
       mobileLayout.addEventListener('change', reloadForLayoutChange);
+      // WebGL mask geometry is built from the SVG once. Recreate it when the
+      // hero changes between its 343px and 728px authored coordinate systems.
+      mobileHeroMaskLayout.addEventListener('change', reloadForLayoutChange);
 
-      const createOrderedTextReveal = (elements, options = {}) => {
+      const createResponsiveTextReveal = (elements, options = {}) => {
         const {
-          duration = 0.6,
-          stagger = 0.095,
-          startY = 34,
+          duration = 0.74,
+          stagger = 0.1,
+          startY = 110,
           exitDuration = 0.38,
           exitStagger = 0.045,
         } = options;
+        const revealElements = elements.filter((element) => element instanceof HTMLElement);
         let visible = false;
+        let animation = null;
 
-        gsap.set(elements, {
-          autoAlpha: 0,
-          yPercent: startY,
-          filter: 'none',
+        if (revealElements.length === 0) {
+          return { setVisible: () => {} };
+        }
+
+        if (reduceTextMotion) {
+          gsap.set(revealElements, { autoAlpha: 1, yPercent: 0, filter: 'none' });
+          return { setVisible: () => {} };
+        }
+
+        // The generated line masks own the animation state. Keep their source
+        // elements visible so legacy section styles cannot hide the new lines.
+        gsap.set(revealElements, { autoAlpha: 1, yPercent: 0, filter: 'none' });
+
+        const split = SplitText.create(revealElements, {
+          type: 'lines',
+          mask: 'lines',
+          linesClass: 'prisma-reveal-line',
+          autoSplit: true,
+          onSplit: (instance) => {
+            animation = gsap.fromTo(
+              instance.lines,
+              {
+                autoAlpha: 0,
+                yPercent: startY,
+                filter: 'none',
+              },
+              {
+                autoAlpha: 1,
+                yPercent: 0,
+                filter: 'none',
+                duration,
+                stagger,
+                ease: 'power3.out',
+                paused: true,
+              },
+            );
+            return animation;
+          },
         });
+
+        const getLines = () => split.lines;
 
         const setVisible = (nextVisible, immediate = false) => {
           if (nextVisible === visible && !immediate) return;
           visible = nextVisible;
-          gsap.killTweensOf(elements);
+          if (!animation) return;
 
           if (immediate) {
-            gsap.set(elements, {
-              autoAlpha: nextVisible ? 1 : 0,
-              yPercent: nextVisible ? 0 : startY,
-              filter: 'none',
-            });
+            animation.pause().timeScale(1).progress(nextVisible ? 1 : 0);
             return;
           }
 
           if (nextVisible) {
-            gsap.to(elements, {
-              autoAlpha: 1,
-              yPercent: 0,
-              filter: 'none',
-              duration,
-              stagger,
-              ease: 'power3.out',
-              overwrite: true,
-            });
+            animation.timeScale(1).play();
           } else {
-            gsap.to([...elements].reverse(), {
-              autoAlpha: 0,
-              yPercent: startY,
-              filter: 'none',
-              duration: exitDuration,
-              stagger: exitStagger,
-              ease: 'power2.in',
-              overwrite: true,
-            });
+            const lineCount = Math.max(1, getLines().length);
+            const exitTotal = exitDuration + exitStagger * (lineCount - 1);
+            const exitTimeScale = animation.duration() / Math.max(0.01, exitTotal);
+            animation.timeScale(exitTimeScale).reverse();
           }
         };
 
@@ -913,6 +1128,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const heroShape = document.querySelector('[data-hero-shape]');
         const heroCopy = document.querySelector('[data-hero-copy]');
         const deckCard = document.querySelector('.play-card--deck');
+        const firstSection = document.querySelector('.screen-one');
         const secondSection = document.querySelector('.how-it-plays');
         const chromasSection = document.querySelector('.chromas');
         const chromasViewport = document.querySelector('.hero__face--chroma');
@@ -926,6 +1142,25 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const galleryFace = document.querySelector('[data-mastery-gallery-face]');
         const arsenalSection = document.querySelector('[data-arsenal]');
         const arsenalField = document.querySelector('[data-arsenal-field]');
+
+        const syncCompactHeroWidth = () => {
+          if (!(heroShape instanceof HTMLElement)) return;
+          const viewportWidth = document.documentElement.clientWidth;
+          const sideInset = viewportWidth < 768 ? 16 : 20;
+          const renderedWidth = Math.max(1, viewportWidth - sideInset * 2);
+
+          // Compact layouts do not use the desktop 1920px stage scale. Give
+          // the actual visible mask its viewport-derived rect directly so it
+          // grows on every resize step instead of staying at 343/728px.
+          heroShape.style.left = `${sideInset}px`;
+          heroShape.style.right = 'auto';
+          heroShape.style.width = `${renderedWidth}px`;
+        };
+
+        syncCompactHeroWidth();
+        const compactHeroResizeObserver = new ResizeObserver(syncCompactHeroWidth);
+        compactHeroResizeObserver.observe(document.documentElement);
+        window.visualViewport?.addEventListener('resize', syncCompactHeroWidth, { passive: true });
 
         if (chromasSection && chromasViewport) {
           chromasSection.append(chromasViewport);
@@ -943,6 +1178,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         };
 
         if (heroShape && heroCopy && deckCard) {
+          syncCompactHeroWidth();
           heroShape.style.opacity = '1';
           heroShape.style.visibility = 'visible';
           heroShape.style.setProperty('--hero-card-flip', '0deg');
@@ -950,7 +1186,117 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           deckCard.style.setProperty('--tablet-deck-opacity', '0');
         }
 
+        // Compact layouts intentionally use one DOM owner. The desktop WebGL
+        // hand-off is visually richer, but duplicating that ownership on
+        // Safari tablet/mobile made the card and its copy drift apart.
+        const usesCompactWebGL = false;
+
+        if (
+          usesCompactWebGL
+          && heroShape
+          && heroCopy
+          && deckCard
+          && firstSection
+        ) {
+          let startRect = heroShape.getBoundingClientRect();
+          const compactTransition = { progress: 0 };
+          const lerpCompact = (from, to, progress) => from + (to - from) * progress;
+
+          const dispatchCompactFrame = (detail) => {
+            window.dispatchEvent(new CustomEvent('prisma:webgl-hero-frame', { detail }));
+          };
+
+          const renderCompactHero = () => {
+            const transitionProgress = smooth(
+              (compactTransition.progress - 0.06) / 0.94,
+            );
+            const targetRect = deckCard.getBoundingClientRect();
+            const startCenterX = startRect.left + startRect.width / 2;
+            const startCenterY = startRect.top + startRect.height / 2;
+            const targetCenterX = targetRect.left + targetRect.width / 2;
+            const targetCenterY = targetRect.top + targetRect.height / 2;
+            const centerX = lerpCompact(startCenterX, targetCenterX, transitionProgress);
+            const centerY = lerpCompact(startCenterY, targetCenterY, transitionProgress);
+            // Change physical card dimensions while it is edge-on. Neither
+            // face can expose the swap, and the opening Champions never scale
+            // down with the destination card.
+            const useTargetSize = transitionProgress >= 0.5;
+            const width = useTargetSize ? targetRect.width : startRect.width;
+            const height = useTargetSize ? targetRect.height : startRect.height;
+            const flip = -180 * transitionProgress;
+            const characterExit = smooth((transitionProgress - 0.04) / 0.36);
+            const characterFade = smooth((characterExit - 0.55) / 0.45);
+            const panelReveal = smooth((transitionProgress - 0.54) / 0.3);
+            const copyFade = smooth(compactTransition.progress / 0.32);
+
+            heroCopy.style.opacity = String(1 - copyFade);
+            heroCopy.style.pointerEvents = copyFade > 0.9 ? 'none' : 'auto';
+
+            dispatchCompactFrame({
+              rect: {
+                left: centerX - width / 2,
+                top: centerY - height / 2,
+                width,
+                height,
+              },
+              frontRotationY: flip,
+              backRotationY: 180 + flip,
+              frontOpacity: transitionProgress < 0.5 ? 1 : 0,
+              backOpacity: transitionProgress >= 0.5 ? 1 : 0,
+              depthProgress: smooth(transitionProgress / 0.5),
+              characterExitProgress: characterExit,
+              characterOpacity: 1 - characterFade,
+              shadowOpacity: 1 - smooth(characterExit / 0.55),
+              commandBodyOffset: (1 - panelReveal) * 1.1,
+              chromaRotationY: 0,
+              chromaRotationZ: 0,
+              chromaOpacity: 0,
+              chromaHeroOpacity: 0,
+            });
+          };
+
+          const compactTween = gsap.to(compactTransition, {
+            progress: 1,
+            duration: 1,
+            ease: 'none',
+            paused: true,
+            onUpdate: renderCompactHero,
+          });
+
+          ScrollTrigger.create({
+            trigger: firstSection,
+            start: 'top top',
+            endTrigger: deckCard,
+            end: 'top 22%',
+            animation: compactTween,
+            scrub: isMobileLayout ? 0.5 : 0.65,
+            invalidateOnRefresh: true,
+            onRefreshInit: () => {
+              startRect = heroShape.getBoundingClientRect();
+            },
+            onRefresh: renderCompactHero,
+          });
+
+          const syncSettledCompactCard = () => {
+            if (compactTransition.progress > 0.985) renderCompactHero();
+          };
+          window.addEventListener('scroll', syncSettledCompactCard, { passive: true });
+          window.addEventListener('resize', () => {
+            startRect = heroShape.getBoundingClientRect();
+            renderCompactHero();
+          }, { passive: true });
+          window.addEventListener('prisma:webgl-hero-ready', renderCompactHero);
+          renderCompactHero();
+        }
+
         if (secondSection && deckCard) {
+          if (usesCompactWebGL) {
+            // WebGL supplies the moving card artwork. Keep its semantic copy
+            // at the final layout position so it meets the card without a
+            // second, delayed opacity animation.
+            gsap.set(deckCard, { autoAlpha: 1, y: 0 });
+            deckCard.style.setProperty('--tablet-deck-opacity', '1');
+          } else {
           gsap.set(deckCard, { autoAlpha: 0, y: 28 });
           const revealDeck = () => {
               gsap.to(deckCard, {
@@ -983,6 +1329,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
                 gsap.set(deckCard, { autoAlpha: 0, y: 28 });
               },
             });
+          }
           }
         }
 
@@ -1058,9 +1405,13 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
         const addTabletTextReveal = (trigger, elements, start = 'top 84%') => {
           if (!trigger || elements.length === 0) return;
-          const textReveal = createOrderedTextReveal(elements, {
+          const textReveal = createResponsiveTextReveal(elements, {
             duration: 0.74,
             stagger: 0.12,
+            // Compact layouts use a restrained lift instead of the desktop
+            // full-line travel. This keeps headings from appearing to rise
+            // from the following card or from below the viewport.
+            startY: 32,
           });
 
           if (isMobileLayout) {
@@ -1137,7 +1488,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const footerCta = document.querySelector('.site-footer__cta');
         addTabletTextReveal(
           footerCta,
-          [...document.querySelectorAll('.site-footer__cta [data-standard-reveal], .site-footer__cta > a')],
+          [...document.querySelectorAll('.site-footer__cta [data-standard-reveal]')],
         );
 
         const revealTargets = [
@@ -1145,6 +1496,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           ...document.querySelectorAll('.mastery-details, .mastery-panels'),
           ...document.querySelectorAll('.mastery-shape__face--back, .faq__content'),
           ...document.querySelectorAll('[data-rift-button-reveal]'),
+          ...document.querySelectorAll('.site-footer__cta > a'),
           ...document.querySelectorAll('.site-footer__nav, .site-footer__legal'),
         ];
 
@@ -1213,6 +1565,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
       const siteShell = document.querySelector('[data-site-shell]');
       const heroShape = document.querySelector('[data-hero-shape]');
       const heroCopy = document.querySelector('[data-hero-copy]');
+      const heroBackCopy = document.querySelector('.hero-back__copy');
       const firstScreen = document.querySelector('.screen-one');
       const secondScreen = document.querySelector('.how-it-plays');
       const targetCard = document.querySelector('.play-card--deck');
@@ -1238,6 +1591,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
       const masteryStage = document.querySelector('[data-mastery-stage]');
       const masteryRevealElements = [...document.querySelectorAll('[data-mastery-reveal]')];
       const masteryLayoutReveal = document.querySelector('[data-mastery-layout-reveal]');
+      const masteryDetails = document.querySelector('.mastery-details');
       const masteryShape = document.querySelector('[data-mastery-shape]');
       const masteryShapeAnchor = document.querySelector('[data-mastery-shape-anchor]');
       const insideRiftSection = document.querySelector('[data-inside-rift-slider]');
@@ -1294,10 +1648,16 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const scale = getRenderedSiteScale();
         const stageDocumentTop = getSiteStageDocumentTop();
 
-        sectionScrollRenderers.forEach(({ section, render }) => {
+        sectionScrollRenderers.forEach((entry) => {
+          const { section, render } = entry;
           const start = stageDocumentTop + getLayoutOffsetTop(section, siteStage) * scale;
           const renderedHeight = section.offsetHeight * scale;
-          const end = Math.max(start + 1, start + renderedHeight - window.innerHeight);
+          const end = Math.max(
+            start + 1,
+            entry.endAtSectionBottom
+              ? start + renderedHeight
+              : start + renderedHeight - window.innerHeight,
+          );
           const progress = clampTextProgress((window.scrollY - start) / (end - start));
           const phase = window.scrollY < start
             ? 'before'
@@ -1305,6 +1665,18 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               ? 'after'
               : 'active';
 
+          // Active scenes must follow every scroll frame. Off-screen scenes
+          // only need to commit their 0/1 boundary once; repeatedly running
+          // them allowed an old scene to keep writing into a shared WebGL/DOM
+          // proxy after the following scene had taken ownership.
+          if (
+            phase !== 'active'
+            && entry.lastPhase === phase
+            && entry.lastProgress === progress
+          ) return;
+
+          entry.lastPhase = phase;
+          entry.lastProgress = progress;
           render(progress, phase);
         });
       };
@@ -1315,59 +1687,33 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         }
       };
 
-      const addSectionScrollRenderer = (section, render) => {
-        sectionScrollRenderers.push({ section, render });
+      const addSectionScrollRenderer = (section, render, options = {}) => {
+        sectionScrollRenderers.push({
+          section,
+          render,
+          endAtSectionBottom: options.endAtSectionBottom ?? false,
+          lastPhase: null,
+          lastProgress: Number.NaN,
+        });
+        requestSectionScrollRender();
+      };
+
+      const invalidateSectionScrollRenderers = () => {
+        sectionScrollRenderers.forEach((entry) => {
+          entry.lastPhase = null;
+          entry.lastProgress = Number.NaN;
+        });
         requestSectionScrollRender();
       };
 
       window.addEventListener('scroll', requestSectionScrollRender, { passive: true });
-      window.addEventListener('resize', requestSectionScrollRender);
+      window.addEventListener('resize', invalidateSectionScrollRenderers);
+      window.addEventListener('prisma:webgl-ready', invalidateSectionScrollRenderers);
 
       const clampTextProgress = (value) => Math.max(0, Math.min(value, 1));
       const smoothTextProgress = (value) => (
         value * value * value * (value * (value * 6 - 15) + 10)
       );
-      const prepareTextReveal = (elements) => {
-        gsap.set(elements, {
-          autoAlpha: 0,
-          yPercent: 70,
-          filter: useSafeFilters ? 'none' : 'blur(7px)',
-        });
-      };
-      const renderTextReveal = (elements, progress, options = {}) => {
-        const {
-          offset = 0,
-          stagger = 0.055,
-          duration = 0.18,
-          exitProgress = null,
-          exitOffset = 0,
-          exitStagger = 0.03,
-          exitDuration = 0.16,
-          disableFilter = false,
-        } = options;
-
-        elements.forEach((element, index) => {
-          const revealEase = smoothTextProgress(
-            clampTextProgress((progress - offset - index * stagger) / duration),
-          );
-          const exitIndex = elements.length - 1 - index;
-          const exitEase = exitProgress === null
-            ? 0
-            : smoothTextProgress(
-              clampTextProgress(
-                (exitProgress - exitOffset - exitIndex * exitStagger) / exitDuration,
-              ),
-            );
-
-          gsap.set(element, {
-            autoAlpha: revealEase * (1 - exitEase),
-            yPercent: 70 * (1 - revealEase) - 28 * exitEase,
-            filter: disableFilter || useSafeFilters
-              ? 'none'
-              : `blur(${(7 * (1 - revealEase) + 5 * exitEase).toFixed(2)}px)`,
-          });
-        });
-      };
 
       if (
         siteStage
@@ -1383,7 +1729,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         && chromasSection
         && chromasViewport
         && chromaUi
-        && secondScreenLines.length === 4
+        && secondScreenLines.length >= 3
       ) {
         const lerp = (from, to, progress) => from + (to - from) * progress;
         const clamp01 = (value) => Math.max(0, Math.min(value, 1));
@@ -1408,14 +1754,70 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         let interactionStrength = 1;
         let cardShiftStrength = 0;
         let pointerFrame = 0;
-        const secondTextReveal = createOrderedTextReveal(secondScreenLines, {
+        let firstHeroSettled = false;
+        const usesWebGLHero = (
+          new URLSearchParams(window.location.search).get('renderer') === 'webgl'
+          || document.documentElement.dataset.renderer === 'webgl'
+        );
+        const secondTextReveal = createResponsiveTextReveal(secondScreenLines, {
           duration: 0.62,
           stagger: 0.1,
         });
-        const chromaHeadingTextReveal = createOrderedTextReveal(chromaHeadingRevealElements, {
+        const chromaHeadingTextReveal = createResponsiveTextReveal(chromaHeadingRevealElements, {
           duration: 0.62,
           stagger: 0.1,
         });
+
+        // Copy and controls are fixed viewport overlays, just like the stable
+        // Game Modes → Discover copy. Their positions are always derived from
+        // the exact WebGL face rect; no independently scrolling wrapper owns
+        // any part of either card.
+        if (usesWebGLHero) {
+          chromaUi.classList.add('webgl-chroma-ui');
+          document.body.append(chromaUi);
+        }
+        if (usesWebGLHero && heroBackCopy) {
+          heroBackCopy.classList.add('webgl-command-copy');
+          document.body.append(heroBackCopy);
+        }
+
+        const syncChromaUi = (rect, opacity = 1, rotationZ = 0) => {
+          if (!geometry) return;
+          if (!usesWebGLHero) {
+            chromaUi.style.setProperty('--chroma-ui-opacity', String(opacity));
+            chromaUi.style.visibility = opacity > 0.001 ? 'visible' : 'hidden';
+            chromaUi.style.pointerEvents = opacity > 0.35 ? 'auto' : 'none';
+            return;
+          }
+          const scaleX = rect.width / geometry.chromasWidth;
+          const scaleY = rect.height / geometry.chromasHeight;
+          // The layer scales and rotates around its centre. Position its
+          // unscaled centre over the WebGL rect centre; assigning rect.left/
+          // rect.top here shifts every child by half the scale delta.
+          chromaUi.style.left = `${rect.left + rect.width / 2 - geometry.chromasWidth / 2}px`;
+          chromaUi.style.top = `${rect.top + rect.height / 2 - geometry.chromasHeight / 2}px`;
+          chromaUi.style.width = `${geometry.chromasWidth}px`;
+          chromaUi.style.height = `${geometry.chromasHeight}px`;
+          chromaUi.style.setProperty(
+            '--chroma-content-inset',
+            `${Math.min(84, Math.max(50, geometry.chromasHeight * 0.065))}px`,
+          );
+          chromaUi.style.transform = `rotateZ(${rotationZ.toFixed(3)}deg) scale(${scaleX}, ${scaleY})`;
+          chromaUi.style.setProperty('--chroma-ui-opacity', String(opacity));
+          chromaUi.style.visibility = opacity > 0.001 ? 'visible' : 'hidden';
+          chromaUi.style.pointerEvents = opacity > 0.35 ? 'auto' : 'none';
+        };
+
+        const syncCommandCopy = (rect, opacity) => {
+          if (!usesWebGLHero || !heroBackCopy) return;
+          const scale = rect.width / 520;
+          heroBackCopy.style.left = `${rect.left + 30 * scale}px`;
+          heroBackCopy.style.top = `${rect.top + 453 * scale}px`;
+          heroBackCopy.style.width = '460px';
+          heroBackCopy.style.transform = `translate3d(0, ${(1 - opacity) * 24}px, 0) scale(${scale})`;
+          heroBackCopy.style.opacity = String(opacity);
+          heroBackCopy.style.visibility = opacity > 0.001 ? 'visible' : 'hidden';
+        };
 
         // The active tab container controls which faction copy is visible.
         // Its children must not retain a scroll-derived opacity, otherwise the
@@ -1453,7 +1855,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           siteStage.style.setProperty('--mastery-scene-scale', String(masterySceneScale));
           siteStage.style.setProperty('--card-purpose-scene-scale', String(cardPurposeSceneScale));
           siteStage.style.setProperty('--inside-mask-top', `${insideMaskTop}px`);
-          heroShape.style.setProperty('--hero-scene-height', `${firstScreenHeight - 70}px`);
+          heroShape.style.setProperty('--hero-scene-height', `${firstScreenHeight - 64}px`);
           heroShape.style.setProperty('--chroma-stage-height', `${firstScreenHeight - 60}px`);
           heroShape.style.setProperty('--chroma-stage-width', `${chromaStageWidth}px`);
           syncSiteShellHeight();
@@ -1464,7 +1866,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           const stageDocumentTop = getSiteStageDocumentTop();
           const screenDocumentTop = stageDocumentTop
             + getLayoutOffsetTop(firstScreen, siteStage) * siteScale;
-          const startHeight = window.innerHeight / siteScale - 70;
+          const startHeight = window.innerHeight / siteScale - 64;
           const secondDocumentTop = stageDocumentTop
             + getLayoutOffsetTop(secondScreen, siteStage) * siteScale;
           const chromasDocumentTop = stageDocumentTop
@@ -1476,9 +1878,9 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             - 697 / 2;
 
           geometry = {
-            startLeft: 35,
-            startTop: 35,
-            startWidth: 1850,
+            startLeft: 32,
+            startTop: 32,
+            startWidth: 1856,
             startHeight,
             endLeft: 700,
             endTop: secondTop + secondCardViewportTop,
@@ -1515,15 +1917,83 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           secondTextReveal.setVisible(progress > 0.035);
         };
 
+        const dispatchWebGLHeroFrame = (detail) => {
+          if (!usesWebGLHero) return;
+          window.dispatchEvent(new CustomEvent('prisma:webgl-hero-frame', { detail }));
+        };
+        const getWebGLRect = ({ left, top, width, height }, layoutScale = 1) => {
+          const stageRect = siteStage.getBoundingClientRect();
+          const naturalWidth = width * siteScale;
+          const naturalHeight = height * siteScale;
+          const renderedWidth = naturalWidth * layoutScale;
+          const renderedHeight = naturalHeight * layoutScale;
+          return {
+            left: stageRect.left + left * siteScale + (naturalWidth - renderedWidth) / 2,
+            top: stageRect.top + top * siteScale + (naturalHeight - renderedHeight) / 2,
+            width: renderedWidth,
+            height: renderedHeight,
+          };
+        };
+
         const renderHero = (progress) => {
           if (!geometry) measure();
           const firstScreenEnd = geometry.screenDocumentTop
             + firstScreen.offsetHeight * siteScale;
           if (window.scrollY >= firstScreenEnd - 1) {
             interactionStrength = 0;
+            cardShiftStrength = 0;
             renderSecondScreenArrival(1);
+            // From this boundary onward renderSecondTransition is the sole
+            // owner of the central card. Re-dispatching the final first-scene
+            // frame on every scroll tick made Safari alternate between two Y
+            // positions until the blue panel started leaving.
+            if (firstHeroSettled) return;
+            firstHeroSettled = true;
+            const scrollTopInStage = Math.max(
+              0,
+              (window.scrollY - geometry.screenDocumentTop) / siteScale,
+            );
+            const secondCardViewportTop = geometry.endTop - geometry.secondTop;
+            heroShape.style.left = `${geometry.endLeft}px`;
+            heroShape.style.top = `${scrollTopInStage + secondCardViewportTop}px`;
+            heroShape.style.width = `${geometry.endWidth}px`;
+            heroShape.style.height = `${geometry.endHeight}px`;
+            heroShape.style.setProperty('--hero-layout-scale', String(secondSceneScale));
+            const settledRect = getWebGLRect({
+              left: geometry.endLeft,
+              top: scrollTopInStage + secondCardViewportTop,
+              width: geometry.endWidth,
+              height: geometry.endHeight,
+            }, secondSceneScale);
+            document.documentElement.classList.add('webgl-hero-foreground');
+            syncCommandCopy(settledRect, 1);
+            dispatchWebGLHeroFrame({
+              rect: {
+                left: settledRect.left,
+                top: settledRect.top,
+                width: settledRect.width,
+                height: settledRect.height,
+              },
+              frontRect: settledRect,
+              backRect: settledRect,
+              chromaRect: settledRect,
+              frontRotationY: 0,
+              backRotationY: 0,
+              frontOpacity: 0,
+              backOpacity: 1,
+              depthProgress: 0,
+              characterExitProgress: 1,
+              characterOpacity: 0,
+              shadowOpacity: 0,
+              commandBodyOffset: 0,
+              chromaRotationY: 0,
+              chromaRotationZ: 0,
+              chromaOpacity: 0,
+              chromaHeroOpacity: 0,
+            });
             return;
           }
+          firstHeroSettled = false;
           interactionStrength = 1 - smootherStep(clamp01((progress - 0.93) / 0.07));
           cardShiftStrength = 0;
           heroShape.style.opacity = '1';
@@ -1534,6 +2004,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           heroShape.style.setProperty('--chroma-content-exit-rotate-z', '0deg');
           chromasViewport.style.pointerEvents = 'none';
           chromasViewport.style.visibility = 'hidden';
+          chromaUi.style.visibility = 'hidden';
           chromaUi.style.setProperty('--chroma-ui-opacity', '0');
           chromaUi.style.pointerEvents = 'none';
           heroShape.style.setProperty('--chroma-exit-bg-y', '0px');
@@ -1541,8 +2012,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
           const flipProgress = easeInOutSine(clamp01((progress - 0.04) / 0.64));
           const secondScreenArrival = clamp01((progress - 0.58) / 0.24);
-          const moveProgress = easeInOutSine(clamp01((progress - 0.7) / 0.12));
-          const copyFadeProgress = smootherStep(clamp01((progress - 0.23) / 0.15));
+          // Headline, supporting copy and CTA dissolve as one independent
+          // layer almost immediately, and are fully gone by 30% of the first
+          // screen transition — before the following card starts turning.
+          const copyFadeProgress = smootherStep(clamp01((progress - 0.01) / 0.29));
           const panelProgress = smootherStep(clamp01((flipProgress - 0.54) / 0.34));
           const backCopyProgress = easeInOut(clamp01((flipProgress - 0.68) / 0.28));
           const scrollTopInStage = Math.max(
@@ -1550,47 +2023,72 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             (window.scrollY - geometry.screenDocumentTop) / siteScale,
           );
           const backSideActive = flipProgress >= 0.5;
-          const frontHeightProgress = easeInOutSine(clamp01(flipProgress / 0.5));
-          const pinnedCenter = Math.max(0, scrollTopInStage) + window.innerHeight / siteScale / 2;
-          const width = backSideActive ? geometry.endWidth : geometry.startWidth;
-          const frontHeight = lerp(geometry.startHeight, geometry.endHeight, frontHeightProgress);
-          const height = backSideActive ? geometry.endHeight : frontHeight;
+          if (backSideActive) interactionStrength = 0;
           const cardRotation = -180 * flipProgress;
           const characterExitProgress = easeInOutSine(clamp01((flipProgress - 0.015) / 0.285));
           const characterFade = smootherStep(clamp01((characterExitProgress - 0.58) / 0.42));
           const shadowFade = smootherStep(clamp01(characterExitProgress / 0.5));
-          const sceneFacingScale = backSideActive
-            ? 1
-            : isSafari
-              ? 1
-              : Math.min(
-              6,
-              1 / Math.max(0.167, Math.abs(Math.cos(Math.PI * flipProgress))),
-              );
           const depthProgress = backSideActive
             ? 0
             : easeInOutSine(clamp01(flipProgress / 0.5));
-          const left = backSideActive ? geometry.endLeft : geometry.startLeft;
-          const pinnedTop = pinnedCenter - height / 2;
           const secondCardViewportTop = geometry.endTop - geometry.secondTop;
-          const settledPinnedTop = scrollTopInStage + secondCardViewportTop;
-          const top = backSideActive
-            ? lerp(pinnedTop, settledPinnedTop, moveProgress)
-            : pinnedTop;
-          const sceneScale = backSideActive ? geometry.endHeight / geometry.startHeight : 1;
+          const frontLayout = {
+            left: geometry.startLeft,
+            top: scrollTopInStage + geometry.startTop,
+            width: geometry.startWidth,
+            height: geometry.startHeight,
+          };
+          const backLayout = {
+            left: geometry.endLeft,
+            top: scrollTopInStage + secondCardViewportTop,
+            width: geometry.endWidth,
+            height: geometry.endHeight,
+          };
+          const measuredFrontRect = getWebGLRect(frontLayout);
+          const visibleViewportWidth = document.documentElement.clientWidth;
+          // The canvas always covers the visible viewport. Apply responsive
+          // gutters to the WebGL mask/scene itself so the background, platform
+          // and Champions fill the same authored card width as the DOM hero.
+          const visibleHeroInset = visibleViewportWidth < 768
+            ? 16
+            : visibleViewportWidth <= 1024
+              ? 20
+              : geometry.startLeft * siteScale;
+          const frontRect = {
+            ...measuredFrontRect,
+            left: visibleHeroInset,
+            width: Math.max(1, visibleViewportWidth - visibleHeroInset * 2),
+          };
+          const backRect = getWebGLRect(backLayout, secondSceneScale);
+          // WebGL must follow the same continuous size hand-off as the CSS
+          // version: the opening card travels and shrinks throughout the turn
+          // until it reaches the exact Command Your Deck rect. Keeping one
+          // large rect for the front and swapping to a small rect at 90deg
+          // looked like an instant card replacement rather than scaling.
+          // Reach the final Command Your Deck bounds by the edge-on frame.
+          // The reverse side then opens at a constant final size, matching the
+          // non-WebGL transition instead of continuing to resize internally.
+          const cardMorphProgress = easeInOutSine(clamp01(flipProgress / 0.5));
+          const webglCardRect = {
+            left: lerp(frontRect.left, backRect.left, cardMorphProgress),
+            top: lerp(frontRect.top, backRect.top, cardMorphProgress),
+            width: lerp(frontRect.width, backRect.width, cardMorphProgress),
+            height: lerp(frontRect.height, backRect.height, cardMorphProgress),
+          };
 
-          heroShape.style.left = `${left}px`;
-          heroShape.style.top = `${top}px`;
-          heroShape.style.width = `${width}px`;
-          heroShape.style.height = `${height}px`;
+          const proxyLayout = backSideActive ? backLayout : frontLayout;
+          heroShape.style.left = `${proxyLayout.left}px`;
+          heroShape.style.top = `${proxyLayout.top}px`;
+          heroShape.style.width = `${proxyLayout.width}px`;
+          heroShape.style.height = `${proxyLayout.height}px`;
           heroShape.style.setProperty('--hero-layout-scale', String(backSideActive ? secondSceneScale : 1));
-          heroShape.style.setProperty('--hero-scene-scale', String(sceneScale));
+          heroShape.style.setProperty('--hero-scene-scale', '1');
           heroShape.style.setProperty('--hero-card-flip', `${cardRotation.toFixed(3)}deg`);
           heroShape.style.setProperty('--hero-depth-background', `${(-26 * depthProgress).toFixed(2)}px`);
           heroShape.style.setProperty('--hero-depth-platform', `${(12 * depthProgress).toFixed(2)}px`);
           heroShape.style.setProperty('--hero-depth-platform-scale', String(1 + 0.06 * depthProgress));
           heroShape.style.setProperty('--hero-characters-opacity', String(1 - characterFade));
-          heroShape.style.setProperty('--hero-scene-facing-scale-x', String(sceneFacingScale));
+          heroShape.style.setProperty('--hero-scene-facing-scale-x', '1');
           heroShape.style.setProperty('--hero-one-exit-x', `${(-560 * characterExitProgress).toFixed(2)}px`);
           heroShape.style.setProperty('--hero-one-exit-y', `${(12 * characterExitProgress).toFixed(2)}px`);
           heroShape.style.setProperty('--hero-one-exit-rotate', `${(-3 * characterExitProgress).toFixed(2)}deg`);
@@ -1611,8 +2109,45 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           heroShape.style.setProperty('--hero-back-copy-opacity', String(backCopyProgress));
           heroShape.style.setProperty('--hero-back-copy-y', `${((1 - backCopyProgress) * 24).toFixed(2)}px`);
           heroCopy.style.top = `${325 + Math.max(0, scrollTopInStage)}px`;
+          // Headline and CTA are not part of the card surface. They fade on
+          // their own and must never inherit the WebGL card rotation/scale.
           heroCopy.style.opacity = String(1 - copyFadeProgress);
+          heroCopy.style.transform = 'translate3d(-50%, 0, 0)';
           heroCopy.style.pointerEvents = copyFadeProgress > 0.95 ? 'none' : 'auto';
+          document.documentElement.classList.toggle(
+            'webgl-hero-foreground',
+            flipProgress > 0.38,
+          );
+          syncCommandCopy(
+            usesWebGLHero ? webglCardRect : backRect,
+            backSideActive ? backCopyProgress : 0,
+          );
+
+          dispatchWebGLHeroFrame({
+            rect: {
+              left: webglCardRect.left,
+              top: webglCardRect.top,
+              width: webglCardRect.width,
+              height: webglCardRect.height,
+            },
+            frontRect: webglCardRect,
+            frontContentRect: frontRect,
+            backRect: webglCardRect,
+            chromaRect: backRect,
+            frontRotationY: cardRotation,
+            backRotationY: 180 + cardRotation,
+            frontOpacity: flipProgress < 0.5 ? 1 : 0,
+            backOpacity: flipProgress >= 0.5 ? 1 : 0,
+            depthProgress,
+            characterExitProgress,
+            characterOpacity: 1 - characterFade,
+            shadowOpacity: 1 - shadowFade,
+            commandBodyOffset: (1 - panelProgress) * 1.1,
+            chromaRotationY: 0,
+            chromaRotationZ: 0,
+            chromaOpacity: 0,
+            chromaHeroOpacity: 0,
+          });
 
           renderSecondScreenArrival(secondScreenArrival);
 
@@ -1651,7 +2186,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         };
 
         window.addEventListener('pointermove', (event) => {
-          const normalizedX = (event.clientX / window.innerWidth - 0.5) * 2;
+          const normalizedX = (event.clientX / document.documentElement.clientWidth - 0.5) * 2;
           const normalizedY = (event.clientY / window.innerHeight - 0.5) * 2;
           pointerTargetX = normalizedX * -30;
           pointerTargetY = normalizedY * -22;
@@ -1719,6 +2254,15 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const renderSecondTransition = (progress) => {
           if (!geometry) measure();
 
+          // Chroma owns the shared hero proxy from this exact boundary. The
+          // second scene may finish hiding itself, but must not restart Chroma
+          // text animations or overwrite shape opacity after the hand-off.
+          if (window.scrollY >= geometry.chromasDocumentTop - 1) {
+            secondScreenStage.style.opacity = '0';
+            secondScreenStage.style.pointerEvents = 'none';
+            return;
+          }
+
           const transitionProgress = clamp01((progress - 0.12) / 0.88);
           renderChromaText(transitionProgress);
           const contentFade = smootherStep(clamp01(transitionProgress / 0.24));
@@ -1733,8 +2277,6 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             heroShape.style.setProperty('--hero-characters-opacity', '0');
           }
 
-          if (window.scrollY >= geometry.chromasDocumentTop - 1) return;
-
           chromaUi.style.setProperty('--chroma-ui-opacity', '0');
           chromaUi.style.pointerEvents = 'none';
           heroShape.style.setProperty('--chroma-exit-bg-y', '0px');
@@ -1744,49 +2286,96 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
           if (window.scrollY < geometry.secondDocumentTop - 1) return;
 
-          const parallaxIn = smootherStep(clamp01((transitionProgress - 0.18) / 0.14));
-          const parallaxOut = 1 - smootherStep(clamp01((transitionProgress - 0.7) / 0.1));
-          interactionStrength = 0.45 * parallaxIn * parallaxOut;
-          cardShiftStrength = 0.45 * parallaxIn * parallaxOut;
+          interactionStrength = 0;
+          cardShiftStrength = 0;
           requestParallax();
+          document.documentElement.classList.add('webgl-hero-foreground');
 
           const cardTextFade = smootherStep(clamp01(transitionProgress / 0.28));
           const secondFlipProgress = easeInOutSine(clamp01((transitionProgress - 0.12) / 0.64));
-          const growProgress = smootherStep(clamp01((transitionProgress - 0.32) / 0.5));
-          const frontFaceFade = smootherStep(clamp01((transitionProgress - 0.18) / 0.25));
-          const chromaFaceReveal = smootherStep(clamp01((transitionProgress - 0.18) / 0.25));
-          const chromaUiReveal = smootherStep(clamp01((transitionProgress - 0.74) / 0.2));
+          // Copy and controls arrive only after the Chroma face is fully
+          // front-facing. They never travel outside a turning silhouette.
+          const chromaUiReveal = smootherStep(clamp01((transitionProgress - 0.8) / 0.16));
+          const chromaHeroReveal = smootherStep(
+            clamp01((transitionProgress - 0.69) / 0.16),
+          );
           chromasViewport.style.visibility = transitionProgress > 0.1 ? 'visible' : 'hidden';
           const scrollTopInSecond = (window.scrollY - geometry.secondDocumentTop) / siteScale;
           const pinOffset = Math.max(0, scrollTopInSecond);
-          const viewportHeight = window.innerHeight / siteScale;
-          const cardTop = geometry.endTop + pinOffset;
-          const width = lerp(geometry.endWidth, geometry.chromasWidth, growProgress);
-          const height = lerp(geometry.endHeight, geometry.chromasHeight, growProgress);
-          const cardCenterX = geometry.endLeft + geometry.endWidth / 2;
-          const left = cardCenterX - width / 2;
-          const centeredTop = geometry.secondTop + pinOffset + (viewportHeight - height) / 2;
-          const top = lerp(cardTop, centeredTop, growProgress);
-          heroShape.style.left = `${left}px`;
-          heroShape.style.top = `${top}px`;
-          heroShape.style.width = `${width}px`;
-          heroShape.style.height = `${height}px`;
-          heroShape.style.setProperty(
-            '--hero-layout-scale',
-            String(lerp(secondSceneScale, 1, growProgress)),
+          const scrollTopInStage = Math.max(
+            0,
+            (window.scrollY - geometry.screenDocumentTop) / siteScale,
           );
+          const commandLayout = {
+            left: geometry.endLeft,
+            top: geometry.endTop + pinOffset,
+            width: geometry.endWidth,
+            height: geometry.endHeight,
+          };
+          const chromaLayout = {
+            left: geometry.chromasLeft,
+            top: scrollTopInStage + 30 / siteScale,
+            width: geometry.chromasWidth,
+            height: geometry.chromasHeight,
+          };
+          const commandRect = getWebGLRect(commandLayout, secondSceneScale);
+          const chromaRect = getWebGLRect(chromaLayout);
+          const chromaSideActive = secondFlipProgress >= 0.5;
+          // At the edge-on hand-off both faces share the compact Command card
+          // bounds. The Chroma face then grows continuously while it opens,
+          // instead of swapping to the full viewport height in one frame.
+          const chromaExpansionProgress = smootherStep(
+            clamp01((secondFlipProgress - 0.5) / 0.5),
+          );
+          const activeChromaRect = {
+            left: lerp(commandRect.left, chromaRect.left, chromaExpansionProgress),
+            top: lerp(commandRect.top, chromaRect.top, chromaExpansionProgress),
+            width: lerp(commandRect.width, chromaRect.width, chromaExpansionProgress),
+            height: lerp(commandRect.height, chromaRect.height, chromaExpansionProgress),
+          };
+          const proxyLayout = chromaSideActive ? chromaLayout : commandLayout;
+          heroShape.style.left = `${proxyLayout.left}px`;
+          heroShape.style.top = `${proxyLayout.top}px`;
+          heroShape.style.width = `${proxyLayout.width}px`;
+          heroShape.style.height = `${proxyLayout.height}px`;
+          heroShape.style.setProperty('--hero-layout-scale', String(chromaSideActive ? 1 : secondSceneScale));
           heroShape.style.opacity = '1';
           heroShape.style.pointerEvents = 'auto';
           heroShape.style.setProperty('--hero-card-flip', `${(-180 - 180 * secondFlipProgress).toFixed(3)}deg`);
-          heroShape.style.setProperty('--hero-front-face-opacity', String(1 - frontFaceFade));
-          heroShape.style.setProperty('--hero-chroma-face-opacity', String(chromaFaceReveal));
+          heroShape.style.setProperty('--hero-front-face-opacity', '0');
+          heroShape.style.setProperty('--hero-chroma-face-opacity', String(chromaSideActive ? 1 : 0));
           heroShape.style.setProperty('--hero-back-panel-y', `${(cardTextFade * 110).toFixed(2)}%`);
           heroShape.style.setProperty('--hero-back-copy-opacity', String(1 - cardTextFade));
           heroShape.style.setProperty('--hero-back-copy-y', `${(cardTextFade * 24).toFixed(2)}px`);
           chromaUi.style.setProperty('--chroma-ui-opacity', String(chromaUiReveal));
           const chromaUiInteractive = chromaUiReveal > 0.08;
-          chromaUi.style.pointerEvents = chromaUiInteractive ? 'auto' : 'none';
           chromasViewport.style.pointerEvents = chromaUiInteractive ? 'auto' : 'none';
+          syncCommandCopy(commandRect, 1 - cardTextFade);
+          syncChromaUi(chromaRect, chromaUiReveal);
+          dispatchWebGLHeroFrame({
+            rect: {
+              left: chromaRect.left,
+              top: chromaRect.top,
+              width: chromaRect.width,
+              height: chromaRect.height,
+            },
+            frontRect: commandRect,
+            backRect: commandRect,
+            chromaRect: activeChromaRect,
+            frontRotationY: 0,
+            backRotationY: -180 * secondFlipProgress,
+            frontOpacity: 0,
+            backOpacity: secondFlipProgress < 0.5 ? 1 : 0,
+            depthProgress: 0,
+            characterExitProgress: 1,
+            characterOpacity: 0,
+            shadowOpacity: 0,
+            commandBodyOffset: cardTextFade * 1.1,
+            chromaRotationY: 180 * (1 - secondFlipProgress),
+            chromaRotationZ: 0,
+            chromaOpacity: chromaSideActive ? 1 : 0,
+            chromaHeroOpacity: chromaHeroReveal,
+          });
 
         };
 
@@ -1808,20 +2397,22 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           if (!geometry || window.scrollY < geometry.chromasDocumentTop - 1) return;
 
           const scrollTopInChromas = (window.scrollY - geometry.chromasDocumentTop) / siteScale;
+          const exitDistance = Math.max(1, window.innerHeight / siteScale);
+          const exitProgress = clamp01((scrollTopInChromas - geometry.thirdHoldHeight) / exitDistance);
+          const exitEase = smootherStep(exitProgress);
+          renderChromaText(1, 0);
+          const exitOpacity = 1 - smootherStep(clamp01((exitProgress - 0.08) / 0.82));
+          const uiOpacity = 1 - smootherStep(clamp01(exitProgress / 0.12));
           const holdOffset = Math.min(
             geometry.thirdHoldHeight,
             Math.max(0, scrollTopInChromas),
           );
-          const exitDistance = Math.max(1, window.innerHeight / siteScale);
-          const exitProgress = clamp01((scrollTopInChromas - geometry.thirdHoldHeight) / exitDistance);
-          const exitEase = smootherStep(exitProgress);
-          renderChromaText(1, exitProgress);
-          const exitOpacity = 1 - smootherStep(clamp01((exitProgress - 0.08) / 0.82));
           const shapeLead = 90 * exitEase;
 
-          interactionStrength = 1.25 * exitEase;
-          cardShiftStrength = 1.55 * exitEase;
+          interactionStrength = 0;
+          cardShiftStrength = 0;
           requestParallax();
+          document.documentElement.classList.add('webgl-hero-foreground');
 
           heroShape.style.left = `${geometry.chromasLeft}px`;
           heroShape.style.top = `${geometry.chromasTop + holdOffset - shapeLead}px`;
@@ -1836,19 +2427,121 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           heroShape.style.setProperty('--hero-characters-opacity', '0');
           const maskExitRotation = 15 * exitEase;
           heroShape.style.setProperty('--chroma-mask-exit-rotate-z', `${maskExitRotation.toFixed(3)}deg`);
-          heroShape.style.setProperty('--chroma-content-exit-rotate-z', `${(-maskExitRotation).toFixed(3)}deg`);
+          // The shade and UI must leave with the same physical card. Counter-
+          // rotating the stage kept the DOM overlay upright while the WebGL
+          // shape moved away, which made both layers visibly detach.
+          heroShape.style.setProperty('--chroma-content-exit-rotate-z', '0deg');
           heroShape.style.setProperty('--chroma-exit-bg-y', `${(-24 * exitEase).toFixed(2)}px`);
           heroShape.style.setProperty('--chroma-exit-hero-y', `${(120 * exitEase).toFixed(2)}px`);
           chromasViewport.style.visibility = 'visible';
-          chromasViewport.style.pointerEvents = exitOpacity > 0.35 ? 'auto' : 'none';
-          chromaUi.style.setProperty('--chroma-ui-opacity', '1');
-          chromaUi.style.pointerEvents = exitOpacity > 0.35 ? 'auto' : 'none';
+          chromasViewport.style.pointerEvents = uiOpacity > 0.35 ? 'auto' : 'none';
+          syncCommandCopy({ left: 0, top: 0, width: 520, height: 697 }, 0);
+
+          const chromaRect = getWebGLRect({
+            left: geometry.chromasLeft,
+            top: geometry.chromasTop + holdOffset - shapeLead,
+            width: geometry.chromasWidth,
+            height: geometry.chromasHeight,
+          });
+          syncChromaUi(chromaRect, uiOpacity, -maskExitRotation);
+          dispatchWebGLHeroFrame({
+            rect: {
+              left: chromaRect.left,
+              top: chromaRect.top,
+              width: chromaRect.width,
+              height: chromaRect.height,
+            },
+            frontRect: chromaRect,
+            backRect: chromaRect,
+            chromaRect,
+            frontRotationY: 0,
+            backRotationY: 0,
+            frontOpacity: 0,
+            backOpacity: 0,
+            depthProgress: 0,
+            characterExitProgress: 1,
+            characterOpacity: 0,
+            shadowOpacity: 0,
+            commandBodyOffset: 1.1,
+            chromaRotationY: 0,
+            chromaRotationZ: -maskExitRotation,
+            chromaOpacity: exitOpacity,
+            chromaHeroOpacity: exitOpacity,
+          });
         };
 
         addSectionScrollRenderer(chromasSection, (progress, phase) => {
           if (phase === 'before') return;
           renderThirdScreenHold();
-        });
+
+          if (phase === 'after') {
+            heroShape.style.opacity = '0';
+            heroShape.style.pointerEvents = 'none';
+            chromasViewport.style.visibility = 'hidden';
+            chromasViewport.style.pointerEvents = 'none';
+            chromaUi.style.visibility = 'hidden';
+            chromaUi.style.setProperty('--chroma-ui-opacity', '0');
+            chromaUi.style.pointerEvents = 'none';
+            document.documentElement.classList.remove('webgl-hero-foreground');
+          }
+        }, { endAtSectionBottom: true });
+
+        const syncHeroRendererToCurrentScene = () => {
+          if (!geometry) measure();
+          const firstScreenEnd = geometry.screenDocumentTop
+            + firstScreen.offsetHeight * siteScale;
+          const chromasDocumentBottom = geometry.chromasDocumentTop
+            + chromasSection.offsetHeight * siteScale;
+
+          if (window.scrollY < firstScreenEnd - 1) {
+            renderHero(transitionState.progress);
+            return;
+          }
+
+          if (window.scrollY < geometry.chromasDocumentTop - 1) {
+            const secondStart = geometry.secondDocumentTop;
+            const secondEnd = Math.max(
+              secondStart + 1,
+              secondStart + secondScreen.offsetHeight * siteScale - window.innerHeight,
+            );
+            const secondProgress = clamp01(
+              (window.scrollY - secondStart) / (secondEnd - secondStart),
+            );
+            renderSecondScreenArrival(1);
+            renderSecondTransition(clamp01((secondProgress - 0.385) / 0.615));
+            return;
+          }
+
+          if (window.scrollY <= chromasDocumentBottom + 1) {
+            renderThirdScreenHold();
+            return;
+          }
+
+          heroShape.style.opacity = '0';
+          heroShape.style.pointerEvents = 'none';
+          chromasViewport.style.visibility = 'hidden';
+          chromaUi.style.visibility = 'hidden';
+          chromaUi.style.setProperty('--chroma-ui-opacity', '0');
+          document.documentElement.classList.remove('webgl-hero-foreground');
+          dispatchWebGLHeroFrame({
+            rect: { left: 0, top: 0, width: 0, height: 0 },
+            frontRotationY: 0,
+            backRotationY: 0,
+            frontOpacity: 0,
+            backOpacity: 0,
+            depthProgress: 0,
+            characterExitProgress: 1,
+            characterOpacity: 0,
+            shadowOpacity: 0,
+            commandBodyOffset: 1.1,
+            chromaRotationY: 0,
+            chromaRotationZ: 0,
+            chromaOpacity: 0,
+            chromaHeroOpacity: 0,
+          });
+        };
+
+        window.addEventListener('prisma:webgl-hero-ready', syncHeroRendererToCurrentScene);
 
         window.addEventListener('resize', () => {
           updateViewport();
@@ -1863,7 +2556,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const smoothRiftProgress = (value) => value * value * value * (value * (value * 6 - 15) + 10);
         const riftRevealState = { progress: 0 };
 
-        const riftTextReveal = createOrderedTextReveal(riftRevealElements, {
+        const riftTextReveal = createResponsiveTextReveal(riftRevealElements, {
           duration: 0.74,
           stagger: 0.12,
           exitDuration: 0.5,
@@ -1905,6 +2598,13 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         const smoothCardPurposeProgress = (value) => (
           value * value * value * (value * (value * 6 - 15) + 10)
         );
+        const cardPurposeTextReveal = createResponsiveTextReveal(
+          [...document.querySelectorAll('[data-card-purpose-reveal]')],
+          {
+            duration: 0.72,
+            stagger: 0.11,
+          },
+        );
 
         cardPurposePanel.style.clipPath = 'none';
         cardPurposePanel.style.webkitClipPath = 'none';
@@ -1922,6 +2622,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             : smoothCardPurposeProgress(clampCardPurposeProgress((progress - 0.78) / 0.22));
           const panelOpacity = panelReveal * (1 - exitReveal);
           const contentOpacity = contentReveal * (1 - exitReveal);
+          const textIsVisible = isAvailable && progress >= 0.25 && progress < 0.8;
 
           cardPurposeStage.style.visibility = isAvailable ? 'visible' : 'hidden';
           gsap.set(cardPurposePanel, {
@@ -1933,6 +2634,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             scale: 1.045 - 0.045 * panelReveal,
           });
           gsap.set(cardPurposeCanvas, { autoAlpha: contentOpacity });
+          cardPurposeTextReveal.setVisible(textIsVisible);
         };
 
         renderCardPurpose(0, 'before');
@@ -1947,6 +2649,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         && masteryStage
         && masteryRevealElements.length > 0
         && masteryLayoutReveal
+        && masteryDetails
         && masteryShape
         && masteryShapeAnchor
         && insideRiftSection
@@ -1966,11 +2669,23 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         siteStage.append(insideRiftHeader);
         siteStage.append(insideRiftControls);
 
-        const masteryTextReveal = createOrderedTextReveal(masteryRevealElements, {
+        const masteryTextReveal = createResponsiveTextReveal(masteryRevealElements, {
           duration: 0.62,
           stagger: 0.1,
         });
-        const insideTextReveal = createOrderedTextReveal(insideRiftRevealElements, {
+        const usesWebGLGallery = (
+          new URLSearchParams(window.location.search).get('renderer') === 'webgl'
+          || document.documentElement.dataset.renderer === 'webgl'
+        );
+        if (usesWebGLGallery) {
+          // The WebGL canvas deliberately sits above the page copy while the
+          // card turns. Keep the real interactive controls in the same top
+          // overlay layer so the canvas never covers them.
+          document.body.append(insideRiftControls);
+          insideRiftControls.style.position = 'fixed';
+          insideRiftControls.style.transformOrigin = 'top left';
+        }
+        const insideTextReveal = createResponsiveTextReveal(insideRiftRevealElements, {
           duration: 0.6,
           stagger: 0.095,
         });
@@ -2005,6 +2720,37 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           };
         };
 
+        const toWebGLViewportRect = (rect) => {
+          const stageRect = siteStage.getBoundingClientRect();
+          const renderedScale = getSiteScale();
+
+          return {
+            left: stageRect.left + rect.left * renderedScale,
+            top: stageRect.top + rect.top * renderedScale,
+            width: rect.width * renderedScale,
+            height: rect.height * renderedScale,
+          };
+        };
+
+        const positionInsideRiftControls = (rect) => {
+          if (!usesWebGLGallery) {
+            insideRiftControls.style.left = `${rect.left + (rect.width - insideRiftControls.offsetWidth) / 2}px`;
+            insideRiftControls.style.top = `${rect.top + rect.height - insideRiftControls.offsetHeight}px`;
+            return;
+          }
+
+          const viewportRect = toWebGLViewportRect(rect);
+          const renderedScale = getSiteScale();
+          insideRiftControls.style.left = `${viewportRect.left + (viewportRect.width - insideRiftControls.offsetWidth * renderedScale) / 2}px`;
+          insideRiftControls.style.top = `${viewportRect.top + viewportRect.height - insideRiftControls.offsetHeight * renderedScale}px`;
+          insideRiftControls.style.transform = `scale(${renderedScale})`;
+        };
+
+        const dispatchWebGLMasteryFrame = (detail) => {
+          if (!usesWebGLGallery) return;
+          window.dispatchEvent(new CustomEvent('prisma:webgl-mastery-frame', { detail }));
+        };
+
         const renderMasteryReveal = (progress) => {
           const contentExit = smoothMasteryProgress(
             clampMasteryProgress((progress - 0.7) / 0.14),
@@ -2013,7 +2759,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           masteryTextReveal.setVisible(progress >= 0.008 && progress < 0.7);
 
           const layoutReveal = smoothMasteryProgress(
-            clampMasteryProgress((progress - 0.08) / 0.22),
+            clampMasteryProgress((progress - 0.08) / 0.32),
           );
           gsap.set(masteryLayoutReveal, {
             autoAlpha: layoutReveal * (1 - contentExit),
@@ -2023,13 +2769,19 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               : `blur(${(12 * (1 - layoutReveal) + 5 * contentExit).toFixed(2)}px)`,
           });
 
+          // Travel and rotation intentionally overlap. The front starts
+          // turning while it approaches the viewport centre, reaches its edge
+          // exactly as the travel finishes, then the Inside the Rift face
+          // opens during the remaining half of the same continuous turn.
           const shrinkProgress = smoothMasteryProgress(
-            clampMasteryProgress((progress - 0.69) / 0.16),
+            clampMasteryProgress((progress - 0.54) / 0.24),
           );
           const flipProgress = smoothMasteryProgress(
-            clampMasteryProgress((progress - 0.69) / 0.27),
+            clampMasteryProgress((progress - 0.57) / 0.42),
           );
-          const expansionProgress = flipProgress * (0.72 + 0.28 * flipProgress);
+          const expansionProgress = smoothMasteryProgress(
+            clampMasteryProgress((flipProgress - 0.5) / 0.5),
+          );
           const targetRect = getStageOffsetRect(insideRiftTarget);
           const headerAnchorRect = getStageOffsetRect(insideRiftHeaderAnchor);
           const scale = getSiteScale();
@@ -2069,13 +2821,12 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             + (centeredLeft - anchorRect.left) * shrinkProgress;
           const shapeTop = preExpansionTop
             + (pinnedTargetTop - preExpansionTop) * expansionProgress;
-          const frontMaskProgress = smoothMasteryProgress(
-            clampMasteryProgress(flipProgress / 0.5),
-          );
-          const backMaskProgress = smoothMasteryProgress(
-            clampMasteryProgress((flipProgress - 0.5) / 0.5),
-          );
-          const frontMaskAngle = -90 * frontMaskProgress;
+          // flipProgress is already eased; applying a second smoother-step here
+          // delayed all visible rotation until the travel was almost over.
+          const frontMaskProgress = clampMasteryProgress(flipProgress / 0.5);
+          const backMaskProgress = clampMasteryProgress((flipProgress - 0.5) / 0.5);
+          const frontMaskAngle = 90 * frontMaskProgress;
+          // Keep the clockwise turn continuous after the edge-on handoff.
           const backMaskAngle = 90 * (1 - backMaskProgress);
           const frontFacingScale = isSafari
             ? 1
@@ -2089,6 +2840,25 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
               6,
               1 / Math.max(0.167, Math.abs(Math.cos(backMaskAngle * Math.PI / 180))),
             );
+
+          // WebGL owns two independent masks. The front keeps the Game Modes
+          // proportions while closing; the back starts edge-on with its own
+          // native proportions and expands into the Inside the Rift target.
+          // The geometry therefore never changes in the middle of a frame.
+          const frontShapeLeft = anchorRect.left
+            + ((1920 - compactedWidth) / 2 - anchorRect.left) * shrinkProgress;
+          const frontStageRect = {
+            left: frontShapeLeft,
+            top: preExpansionTop,
+            width: compactedWidth,
+            height: compactedHeight,
+          };
+          const backStageRect = {
+            left: targetRect.left,
+            top: pinnedTargetTop,
+            width: targetRect.width,
+            height: targetRect.height,
+          };
 
           masteryShape.style.left = `${shapeLeft}px`;
           masteryShape.style.top = `${shapeTop}px`;
@@ -2139,13 +2909,48 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           insideRiftHeader.style.top = `${headerTop}px`;
           insideRiftHeader.style.opacity = '1';
 
-          insideRiftControls.style.left = `${shapeLeft + (shapeWidth - insideRiftControls.offsetWidth) / 2}px`;
-          insideRiftControls.style.top = `${shapeTop + shapeHeight - insideRiftControls.offsetHeight}px`;
+          positionInsideRiftControls({
+            left: shapeLeft,
+            top: shapeTop,
+            width: shapeWidth,
+            height: shapeHeight,
+          });
 
           const insideRevealProgress = smoothMasteryProgress(
-            clampMasteryProgress((progress - 0.88) / 0.1),
+            clampMasteryProgress((progress - 0.955) / 0.04),
           );
-          insideTextReveal.setVisible(progress >= 0.87);
+          const insideGalleryCopyProgress = usesWebGLGallery
+            ? smoothMasteryProgress(clampMasteryProgress((progress - 0.965) / 0.03))
+            : 1;
+          masteryShape.style.setProperty(
+            '--inside-gallery-copy-opacity',
+            String(insideGalleryCopyProgress),
+          );
+          dispatchWebGLMasteryFrame({
+            front: {
+              rect: toWebGLViewportRect(frontStageRect),
+              // renderFace performs the WebGL-axis inversion. Feeding the
+              // same positive timeline angle as the opening hero therefore
+              // makes both cards close in the same visual direction.
+              rotationY: frontMaskAngle,
+              rotationZ: 0,
+              opacity: flipProgress < 0.5 ? layoutReveal : 0,
+            },
+            back: {
+              rect: toWebGLViewportRect(backStageRect),
+              // The reverse face opens from the opposite edge. This is the
+              // second half of one continuous clockwise card rotation, not a
+              // second scaleX collapse in the same direction.
+              rotationY: -backMaskAngle,
+              rotationZ: 0,
+              opacity: flipProgress >= 0.5 ? layoutReveal : 0,
+            },
+            gradientOpacity: insideGalleryCopyProgress,
+            copyOpacity: insideGalleryCopyProgress,
+          });
+          insideTextReveal.setVisible(
+            usesWebGLGallery ? progress >= 0.965 : progress >= 0.87,
+          );
           gsap.set(insideRiftControls, { autoAlpha: insideRevealProgress });
           insideRiftControls.style.pointerEvents = insideRevealProgress > 0.9 ? 'auto' : 'none';
         };
@@ -2176,7 +2981,9 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           const exitProgress = clampMasteryProgress(
             (scrollTopInInside - holdDistance) / exitDistance,
           );
-          const exitEase = smoothMasteryProgress(exitProgress);
+          const exitMotionEase = smoothMasteryProgress(
+            clampMasteryProgress((exitProgress - 0.08) / 0.92),
+          );
           insideTextReveal.setVisible(exitProgress < 0.1);
           const exitOpacity = 1 - smoothMasteryProgress(
             clampMasteryProgress((exitProgress - 0.08) / 0.82),
@@ -2184,7 +2991,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           const controlsOpacity = 1 - smoothMasteryProgress(
             clampMasteryProgress((exitProgress - 0.04) / 0.34),
           );
-          const shapeLead = 90 * exitEase;
+          const galleryCopyOpacity = 1 - smoothMasteryProgress(
+            clampMasteryProgress(exitProgress / 0.065),
+          );
+          const shapeLead = 90 * exitMotionEase;
           const shapeTop = insideSectionRect.top
             + insideRiftTarget.offsetTop
             + holdOffset
@@ -2200,13 +3010,17 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           masteryShape.style.setProperty('--mastery-back-opacity', '1');
           masteryShape.style.setProperty('--mastery-back-scale-x', String(targetRect.width / 1850));
           masteryShape.style.setProperty('--mastery-back-scale-y', String(targetRect.height / 924));
-          masteryShape.style.setProperty('--mastery-front-mask-rotate', '-90deg');
+          masteryShape.style.setProperty('--mastery-front-mask-rotate', '90deg');
           masteryShape.style.setProperty('--mastery-back-mask-rotate', '0deg');
           masteryShape.style.setProperty('--mastery-front-content-scale-x', '1');
           masteryShape.style.setProperty('--mastery-back-content-scale-x', '1');
           masteryShape.style.setProperty(
+            '--inside-gallery-copy-opacity',
+            String(galleryCopyOpacity),
+          );
+          masteryShape.style.setProperty(
             '--inside-exit-mask-rotate-z',
-            `${(15 * exitEase).toFixed(3)}deg`,
+            `${(15 * exitMotionEase).toFixed(3)}deg`,
           );
           masteryShape.style.setProperty(
             '--inside-exit-content-rotate-z',
@@ -2216,10 +3030,38 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
           insideRiftHeader.style.top = `${insideSectionRect.top + 40 + holdOffset}px`;
           insideRiftHeader.style.opacity = String(exitOpacity);
-          insideRiftControls.style.left = `${targetRect.left + (targetRect.width - insideRiftControls.offsetWidth) / 2}px`;
-          insideRiftControls.style.top = `${shapeTop + targetRect.height - insideRiftControls.offsetHeight}px`;
+          positionInsideRiftControls({
+            left: targetRect.left,
+            top: shapeTop,
+            width: targetRect.width,
+            height: targetRect.height,
+          });
           insideRiftControls.style.pointerEvents = controlsOpacity > 0.35 ? 'auto' : 'none';
           gsap.set(insideRiftControls, { autoAlpha: controlsOpacity });
+          dispatchWebGLMasteryFrame({
+            front: {
+              rect: toWebGLViewportRect(targetRect),
+              rotationY: 90,
+              rotationZ: 0,
+              opacity: 0,
+            },
+            back: {
+              rect: toWebGLViewportRect({
+                left: targetRect.left,
+                top: shapeTop,
+                width: targetRect.width,
+                height: targetRect.height,
+              }),
+              rotationY: 0,
+              // Three.js uses an upward Y axis, so the screen-space sign is
+              // opposite to CSS rotate(). Negative Z is the requested
+              // clockwise/rightward exit in the WebGL renderer.
+              rotationZ: -15 * exitMotionEase,
+              opacity: exitOpacity,
+            },
+            gradientOpacity: galleryCopyOpacity,
+            copyOpacity: galleryCopyOpacity,
+          });
         };
 
         addSectionScrollRenderer(insideRiftSection, (progress, phase) => {
@@ -2232,6 +3074,12 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             masteryShape.style.visibility = 'hidden';
             insideRiftHeader.style.opacity = '0';
             gsap.set(insideRiftControls, { autoAlpha: 0 });
+            dispatchWebGLMasteryFrame({
+              front: { rect: { left: 0, top: 0, width: 0, height: 0 }, rotationY: 90, rotationZ: 0, opacity: 0 },
+              back: { rect: { left: 0, top: 0, width: 0, height: 0 }, rotationY: 0, rotationZ: -15, opacity: 0 },
+              gradientOpacity: 0,
+              copyOpacity: 0,
+            });
           }
         });
       }
@@ -2247,6 +3095,10 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
           ? [...faqContent.querySelectorAll('.faq-item')]
           : [];
         if (elements.length === 0) return;
+        const textReveal = createResponsiveTextReveal(elements, {
+          duration: 0.72,
+          stagger: 0.1,
+        });
 
         const revealState = { progress: 0 };
         let faqTravel = 0;
@@ -2271,37 +3123,19 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
 
         updateFaqGeometry();
         if (section.matches('.site-footer')) {
-          // Keep footer copy readable even if the page is restored close to the
-          // bottom before ScrollTrigger has completed its first refresh.
-          gsap.set(elements, { autoAlpha: 1, yPercent: 0, filter: 'none' });
-          if (reduceTextMotion) {
-            gsap.set(elements, { autoAlpha: 1, yPercent: 0, filter: 'none' });
-          } else {
+          const footerIsInitiallyVisible = section.getBoundingClientRect().top < window.innerHeight;
+          textReveal.setVisible(footerIsInitiallyVisible, true);
+          if (!reduceTextMotion) {
             ScrollTrigger.create({
               trigger: section,
-              start: 'top 96%',
-              once: true,
-              onEnter: () => {
-                gsap.fromTo(
-                  elements,
-                  { autoAlpha: 0, yPercent: 50, filter: 'none' },
-                  {
-                    autoAlpha: 1,
-                    yPercent: 0,
-                    filter: 'none',
-                    duration: 0.62,
-                    stagger: 0.08,
-                    ease: 'power2.out',
-                    overwrite: true,
-                  },
-                );
-              },
+              start: 'top 90%',
+              onEnter: () => textReveal.setVisible(true),
+              onEnterBack: () => textReveal.setVisible(true),
+              onLeaveBack: () => textReveal.setVisible(false),
             });
           }
           return;
         }
-        prepareTextReveal(elements);
-        renderTextReveal(elements, 0);
         if (faqContent) {
           gsap.set(faqContent, { autoAlpha: 1, y: 0, filter: 'none' });
           if (faqStage) gsap.set(faqStage, { autoAlpha: 1, filter: 'none' });
@@ -2326,9 +3160,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             : faqContent
               ? clampTextProgress(progress)
               : progress;
-          renderTextReveal(elements, visualProgress, faqContent
-            ? { offset: 0.03, stagger: 0.045, duration: 0.32, disableFilter: true }
-            : undefined);
+          textReveal.setVisible(visualProgress >= 0.03 && visualProgress < 0.78);
 
           if (faqContent) {
             if (faqScene) {
@@ -2440,9 +3272,12 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         );
         const arsenalState = { progress: 0 };
         const prefersReducedMotion = reduceTextMotion;
-        prepareTextReveal(arsenalRevealElements);
+        const arsenalTextReveal = createResponsiveTextReveal(arsenalRevealElements, {
+          duration: 0.72,
+          stagger: 0.1,
+        });
 
-        const renderArsenal = (progress) => {
+        const renderArsenal = (progress, phase = 'before') => {
           const animationProgress = clampArsenalProgress((progress - 0.04) / 0.96);
           const frameReveal = smoothArsenalProgress(
             clampArsenalProgress(progress / 0.32),
@@ -2459,7 +3294,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             scale: 1.045 - 0.045 * frameReveal,
           });
 
-          renderTextReveal(arsenalRevealElements, animationProgress, { offset: 0.34 });
+          arsenalTextReveal.setVisible(phase === 'active' && animationProgress >= 0.34);
 
           arsenalRows.forEach((row, rowIndex) => {
             const cards = [...row.querySelectorAll('[data-arsenal-card]')];
@@ -2492,7 +3327,6 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
             left: 35,
             scale: 1,
           });
-          renderTextReveal(arsenalRevealElements, 1);
           arsenalRows.forEach((row) => {
             row.querySelectorAll('[data-arsenal-card]').forEach((card) => {
               card.style.setProperty('--arsenal-card-rotate-y', '0deg');
@@ -2509,9 +3343,9 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         } else {
           renderArsenal(0);
 
-          addSectionScrollRenderer(arsenalSection, (progress) => {
+          addSectionScrollRenderer(arsenalSection, (progress, phase) => {
             arsenalState.progress = progress;
-            renderArsenal(progress);
+            renderArsenal(progress, phase);
           });
         }
       }
@@ -2520,7 +3354,7 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
         window.requestAnimationFrame(() => {
           syncSiteShellHeight();
           ScrollTrigger.refresh(true);
-          requestSectionScrollRender();
+          invalidateSectionScrollRenderers();
         });
       };
 
