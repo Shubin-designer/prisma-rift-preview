@@ -729,7 +729,8 @@ const bootHeroRenderer = async () => {
     // physically out of the compositor once that sequence has left the
     // viewport, even if Safari replays a stale WebGL frame after a long
     // scroll. The separate persistent renderer continues to own Game Modes.
-    if (chromasSection.getBoundingClientRect().bottom <= 0) {
+    if (sequenceEnded || document.documentElement.classList.contains('webgl-hero-sequence-ended')) {
+      renderer.clear(true, true, true);
       canvas.style.visibility = 'hidden';
       return;
     }
@@ -1056,6 +1057,21 @@ const bootHeroRenderer = async () => {
     if (!animationFrame) animationFrame = window.requestAnimationFrame(render);
   };
 
+  let sequenceEnded = document.documentElement.classList.contains('webgl-hero-sequence-ended');
+  const syncSequenceLifecycle = (ended: boolean) => {
+    sequenceEnded = ended;
+    if (ended) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      renderer.clear(true, true, true);
+      canvas.style.visibility = 'hidden';
+      return;
+    }
+
+    canvas.style.visibility = 'visible';
+    requestRender();
+  };
+
   window.addEventListener('prisma:webgl-hero-frame', (event) => {
     frame = (event as HeroFrameEvent).detail;
     requestRender();
@@ -1064,10 +1080,13 @@ const bootHeroRenderer = async () => {
     const { index } = (event as IndexEvent).detail;
     if (chromaTransition.set(index)) requestRender();
   });
+  window.addEventListener('prisma:webgl-hero-sequence-state', (event) => {
+    const detail = (event as CustomEvent<{ ended?: boolean }>).detail;
+    syncSequenceLifecycle(detail?.ended === true);
+  });
   window.addEventListener('resize', requestRender, { passive: true });
   window.addEventListener('scroll', () => {
-    const sequenceIsVisible = chromasSection.getBoundingClientRect().bottom > 0;
-    if (sequenceIsVisible || canvas.style.visibility !== 'hidden') requestRender();
+    if (!sequenceEnded) requestRender();
   }, { passive: true });
   const proxyObserver = new ResizeObserver(requestRender);
   proxyObserver.observe(heroProxy);

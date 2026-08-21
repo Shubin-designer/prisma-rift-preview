@@ -2322,6 +2322,18 @@ a {
   z-index: 51;
 }
 
+/* The opening WebGL renderer owns only Hero → Command → Chroma. Once that
+   sequence has committed its exit, no cached canvas frame or detached copy
+   may re-enter later sections (notably the footer on Safari). */
+.webgl-hero-sequence-ended .webgl-hero-canvas,
+.webgl-hero-sequence-ended .webgl-command-copy,
+.webgl-hero-sequence-ended .webgl-chroma-ui,
+.webgl-hero-sequence-ended [data-hero-shape] {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 .webgl-command-copy {
   position: fixed;
   z-index: 52;

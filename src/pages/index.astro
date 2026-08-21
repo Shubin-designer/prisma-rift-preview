@@ -2387,6 +2387,16 @@ const responsiveMaskVariables = [
         const secondTransitionState = { progress: 0 };
         renderSecondTransition(0);
 
+        let heroSequenceEnded = false;
+        const setHeroSequenceEnded = (ended) => {
+          if (heroSequenceEnded === ended) return;
+          heroSequenceEnded = ended;
+          document.documentElement.classList.toggle('webgl-hero-sequence-ended', ended);
+          window.dispatchEvent(new CustomEvent('prisma:webgl-hero-sequence-state', {
+            detail: { ended },
+          }));
+        };
+
         addSectionScrollRenderer(secondScreen, (progress, phase) => {
           const firstScreenEnd = geometry.screenDocumentTop
             + firstScreen.offsetHeight * siteScale;
@@ -2408,6 +2418,7 @@ const responsiveMaskVariables = [
           renderChromaText(1, 0);
           const exitOpacity = 1 - smootherStep(clamp01((exitProgress - 0.08) / 0.82));
           const uiOpacity = 1 - smootherStep(clamp01(exitProgress / 0.12));
+          setHeroSequenceEnded(exitProgress >= 0.999);
           const holdOffset = Math.min(
             geometry.thirdHoldHeight,
             Math.max(0, scrollTopInChromas),
@@ -2476,10 +2487,14 @@ const responsiveMaskVariables = [
         };
 
         addSectionScrollRenderer(chromasSection, (progress, phase) => {
-          if (phase === 'before') return;
+          if (phase === 'before') {
+            setHeroSequenceEnded(false);
+            return;
+          }
           renderThirdScreenHold();
 
           if (phase === 'after') {
+            setHeroSequenceEnded(true);
             heroShape.style.opacity = '0';
             heroShape.style.pointerEvents = 'none';
             chromasViewport.style.visibility = 'hidden';
@@ -2499,11 +2514,13 @@ const responsiveMaskVariables = [
             + chromasSection.offsetHeight * siteScale;
 
           if (window.scrollY < firstScreenEnd - 1) {
+            setHeroSequenceEnded(false);
             renderHero(transitionState.progress);
             return;
           }
 
           if (window.scrollY < geometry.chromasDocumentTop - 1) {
+            setHeroSequenceEnded(false);
             const secondStart = geometry.secondDocumentTop;
             const secondEnd = Math.max(
               secondStart + 1,
@@ -2522,6 +2539,7 @@ const responsiveMaskVariables = [
             return;
           }
 
+          setHeroSequenceEnded(true);
           heroShape.style.opacity = '0';
           heroShape.style.pointerEvents = 'none';
           chromasViewport.style.visibility = 'hidden';
