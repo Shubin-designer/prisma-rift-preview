@@ -507,6 +507,8 @@ const initSiteMenu = () => {
 
 const initAutoHideHeaderControls = () => {
   const controls = document.querySelectorAll<HTMLElement>('.menu-button, .corner-cta');
+  const siteBrand = document.querySelector<HTMLElement>('[data-site-brand]');
+  const firstScreen = document.querySelector<HTMLElement>('.screen-one');
   if (controls.length === 0) return;
 
   let previousScrollY = Math.max(0, window.scrollY);
@@ -518,6 +520,14 @@ const initAutoHideHeaderControls = () => {
     const currentScrollY = Math.max(0, window.scrollY);
     const delta = currentScrollY - previousScrollY;
     const direction = Math.sign(delta);
+    if (siteBrand && firstScreen) {
+      const firstScreenRect = firstScreen.getBoundingClientRect();
+      const firstScreenTop = currentScrollY + firstScreenRect.top;
+      const logoHandoffPoint = firstScreenTop + firstScreenRect.height * 0.22;
+      const isAfterHeroLogo = currentScrollY >= logoHandoffPoint;
+      siteBrand.classList.toggle('is-after-hero-logo', isAfterHeroLogo);
+      document.documentElement.classList.toggle('hero-logo-handed-off', isAfterHeroLogo);
+    }
 
     if (direction !== 0 && direction !== previousDirection) accumulatedDistance = 0;
     if (Math.abs(delta) >= 0.5) accumulatedDistance += Math.abs(delta);
@@ -540,6 +550,8 @@ const initAutoHideHeaderControls = () => {
     frameRequested = true;
     window.requestAnimationFrame(update);
   }, { passive: true });
+
+  update();
 };
 
 initChromaWaveTransition();

@@ -633,6 +633,105 @@ a {
   translate: 0 0;
 }
 
+.brand-set,
+.brand-set img {
+  display: block;
+}
+
+.brand-set {
+  line-height: 0;
+}
+
+.brand-set--webgl,
+html[data-renderer="webgl"] .brand-set--css {
+  display: none;
+}
+
+html[data-renderer="webgl"] .brand-set--webgl {
+  display: block;
+}
+
+.hero-brand .brand-wordmark,
+.hero-brand .brand-mark {
+  display: none;
+}
+
+.header-left {
+  position: fixed;
+  z-index: 100;
+  top: clamp(16px, 3.28125vw, 84px);
+  left: clamp(16px, 3.28125vw, 84px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-brand {
+  position: fixed;
+  z-index: 100;
+  top: calc(40px * var(--site-scale));
+  left: 50%;
+  opacity: var(--hero-brand-opacity, 1);
+  visibility: visible;
+  transform: translateX(-50%);
+  transition: opacity 220ms ease, visibility 0s linear 0s;
+  pointer-events: none;
+}
+
+.hero-brand .brand-full,
+.hero-brand .brand-wordmark,
+.hero-brand .brand-mark {
+  width: auto;
+  height: clamp(16px, 0.85vw, 20px);
+}
+
+.hero-logo-handed-off .hero-brand,
+.menu-open .hero-brand {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 220ms;
+}
+
+.site-brand {
+  position: relative;
+  display: grid;
+  min-height: clamp(32px, 2.1875vw, 56px);
+  padding: 0 12px;
+  place-items: center;
+  box-sizing: border-box;
+  background: #f5f5f5;
+  border-radius: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-10px, 0, 0);
+  transition:
+    opacity 260ms ease,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 420ms;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.site-brand .brand-full {
+  width: auto;
+  height: clamp(16px, 0.85vw, 20px);
+}
+
+.site-brand.is-after-hero-logo {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0s;
+}
+
+.header-controls-hidden .site-brand,
+.menu-open .site-brand {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-10px, 0, 0);
+  transition-delay: 0s, 0s, 420ms;
+}
+
 .header-controls-hidden .menu-button,
 .header-controls-hidden .corner-cta {
   translate: 0 calc(-100% - 40px);
@@ -641,10 +740,8 @@ a {
 }
 
 .menu-button {
-  position: fixed;
+  position: relative;
   z-index: 100;
-  top: clamp(16px, 3.28125vw, 84px);
-  left: clamp(16px, 3.28125vw, 84px);
   width: clamp(64px, 5.677vw, 145px);
   height: clamp(32px, 2.1875vw, 56px);
   padding: clamp(8px, 0.625vw, 16px) clamp(20px, 2.083vw, 53px);
@@ -859,6 +956,10 @@ a {
   opacity: 1;
   translate: 0 0;
   pointer-events: auto;
+}
+
+.menu-open .header-left {
+  z-index: 220;
 }
 
 .menu-open .menu-button span {
@@ -3385,10 +3486,12 @@ a {
     zoom: 1;
   }
 
-  .menu-button {
-    position: fixed;
+  .header-left {
     top: 51px;
     left: 36px;
+  }
+
+  .menu-button {
     width: 158px;
     height: 42px;
     padding: 12px 44px;
@@ -3411,6 +3514,21 @@ a {
     width: 158px;
     height: 43px;
     font-size: 16px;
+  }
+
+  .hero-brand {
+    top: 52px;
+  }
+
+  .site-brand {
+    height: 43px;
+    padding-inline: 12px;
+  }
+
+  .hero-brand .brand-full,
+  .hero-brand .brand-mark,
+  .site-brand .brand-full {
+    height: 17px;
   }
 
   .screen-one {
@@ -4407,6 +4525,47 @@ a {
   }
 }
 
+@media (min-width: 768px) and (max-width: 1439.98px) {
+  .hero-brand {
+    top: calc(52px * var(--site-scale));
+  }
+
+  .hero-brand .brand-full {
+    display: none;
+  }
+
+  .hero-brand .brand-wordmark {
+    display: block;
+    height: 13px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .hero-brand {
+    top: 52px;
+  }
+
+  .hero-brand .brand-wordmark {
+    height: 14px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .hero-brand {
+    top: 24px;
+  }
+
+  .hero-brand .brand-full {
+    display: none;
+  }
+
+  .hero-brand .brand-mark {
+    display: block;
+    width: auto;
+    height: 24px;
+  }
+}
+
 @media (max-width: 599px) {
   html,
   body {
@@ -4419,9 +4578,12 @@ a {
     max-width: 100%;
   }
 
-  .menu-button {
+  .header-left {
     top: 38px;
     left: 43px;
+  }
+
+  .menu-button {
     width: 65px;
     height: 32px;
     padding: 8px 20px;
@@ -4442,6 +4604,16 @@ a {
     width: 105px;
     height: 32px;
     font-size: 14px;
+  }
+
+  .site-brand {
+    height: 32px;
+    padding-inline: 12px;
+  }
+
+  .site-brand .brand-full {
+    width: 104px;
+    height: auto;
   }
 
   .screen-one {

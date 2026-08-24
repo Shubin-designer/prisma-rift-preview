@@ -217,20 +217,44 @@ const responsiveMaskVariables = [
       </defs>
     </svg>
 
-    <button
-      class="menu-button"
-      type="button"
-      aria-label="Open menu"
-      aria-controls="site-menu"
-      aria-expanded="false"
-      data-menu-toggle
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+    <div class="header-left">
+      <button
+        class="menu-button"
+        type="button"
+        aria-label="Open menu"
+        aria-controls="site-menu"
+        aria-expanded="false"
+        data-menu-toggle
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="site-brand" data-site-brand aria-hidden="true">
+        <span class="brand-set brand-set--css">
+          <img class="brand-full" src="/images/brand/logo-css.svg" alt="" width="151" height="12" />
+        </span>
+        <span class="brand-set brand-set--webgl">
+          <img class="brand-full" src="/images/brand/logo-webgl.svg" alt="" width="178" height="12" />
+        </span>
+      </div>
+    </div>
 
     <a class="corner-cta" href={playUrl}><span>Play now</span></a>
+
+    <div class="hero-brand" aria-hidden="true">
+      <span class="brand-set brand-set--css">
+        <img class="brand-full" src="/images/brand/logo-css.svg" alt="" width="151" height="12" />
+        <img class="brand-wordmark" src="/images/brand/wordmark-css.svg" alt="" width="132" height="12" />
+        <img class="brand-mark" src="/images/brand/mark-css.svg" alt="" width="13" height="12" />
+      </span>
+      <span class="brand-set brand-set--webgl">
+        <img class="brand-full" src="/images/brand/logo-webgl.svg" alt="" width="178" height="12" />
+        <img class="brand-wordmark" src="/images/brand/wordmark-webgl.svg" alt="" width="152" height="12" />
+        <img class="brand-mark" src="/images/brand/mark-webgl.svg" alt="" width="21" height="12" />
+      </span>
+    </div>
 
     <div class="site-menu-overlay" aria-hidden="true" data-menu-overlay></div>
     <aside
@@ -1962,6 +1986,7 @@ const responsiveMaskVariables = [
             heroShape.style.top = `${scrollTopInStage + secondCardViewportTop}px`;
             heroShape.style.width = `${geometry.endWidth}px`;
             heroShape.style.height = `${geometry.endHeight}px`;
+            document.documentElement.style.setProperty('--hero-brand-opacity', '0');
             heroShape.style.setProperty('--hero-layout-scale', String(secondSceneScale));
             const settledRect = getWebGLRect({
               left: geometry.endLeft,
@@ -2020,6 +2045,7 @@ const responsiveMaskVariables = [
           // layer almost immediately, and are fully gone by 30% of the first
           // screen transition — before the following card starts turning.
           const copyFadeProgress = smootherStep(clamp01((progress - 0.01) / 0.29));
+          document.documentElement.style.setProperty('--hero-brand-opacity', String(1 - copyFadeProgress));
           const panelProgress = smootherStep(clamp01((flipProgress - 0.54) / 0.34));
           const backCopyProgress = easeInOut(clamp01((flipProgress - 0.68) / 0.28));
           const scrollTopInStage = Math.max(
