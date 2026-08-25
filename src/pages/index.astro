@@ -1162,7 +1162,7 @@ const responsiveMaskVariables = [
               resolve();
             };
             piece.addEventListener('animationend', finish, { once: true });
-            window.setTimeout(finish, 3200);
+            window.setTimeout(finish, 3800);
           });
 
           assemblyReady = Promise.all(emblemPieces.map(waitForEmblemPiece)).then(() => {

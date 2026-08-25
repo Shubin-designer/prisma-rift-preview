@@ -188,19 +188,19 @@ html[data-renderer="css-fallback"] .site-preloader__variant--webgl {
 }
 
 .site-preloader__emblem--css .site-preloader__emblem-piece--pink {
-  animation: preloader-emblem-pink-arrive 2630ms cubic-bezier(0.45, 0, 0.2, 1) 80ms both;
+  animation: preloader-emblem-pink-arrive 2630ms cubic-bezier(0.45, 0, 0.2, 1) 450ms both;
 }
 
 .site-preloader__emblem--css .site-preloader__emblem-piece--white {
-  animation: preloader-emblem-white-arrive 2450ms cubic-bezier(0.45, 0, 0.2, 1) 260ms both;
+  animation: preloader-emblem-white-arrive 2450ms cubic-bezier(0.45, 0, 0.2, 1) 650ms both;
 }
 
 .site-preloader__emblem--webgl .site-preloader__emblem-piece--pink {
-  animation: preloader-webgl-emblem-pink-arrive 2630ms cubic-bezier(0.45, 0, 0.2, 1) 80ms both;
+  animation: preloader-webgl-emblem-pink-arrive 2630ms cubic-bezier(0.45, 0, 0.2, 1) 450ms both;
 }
 
 .site-preloader__emblem--webgl .site-preloader__emblem-piece--white {
-  animation: preloader-webgl-emblem-white-arrive 2450ms cubic-bezier(0.45, 0, 0.2, 1) 260ms both;
+  animation: preloader-webgl-emblem-white-arrive 2450ms cubic-bezier(0.45, 0, 0.2, 1) 650ms both;
 }
 
 .site-preloader__mark {
@@ -251,7 +251,7 @@ html[data-renderer="css-fallback"] .site-preloader__variant--webgl {
 @keyframes preloader-emblem-pink-arrive {
   0% {
     opacity: 0;
-    transform: translate3d(-66vw, 56vh, 0) scale(6);
+    transform: translate3d(calc(-50vw - 340%), calc(50vh + 200%), 0) scale(6);
   }
 
   8% {
@@ -267,7 +267,7 @@ html[data-renderer="css-fallback"] .site-preloader__variant--webgl {
 @keyframes preloader-webgl-emblem-pink-arrive {
   0% {
     opacity: 0;
-    transform: translate3d(-62.8vw, 76.6vh, 0) scale(6.466);
+    transform: translate3d(calc(-50vw - 360%), calc(50vh + 220%), 0) scale(6.466);
   }
 
   8% {
@@ -283,7 +283,7 @@ html[data-renderer="css-fallback"] .site-preloader__variant--webgl {
 @keyframes preloader-webgl-emblem-white-arrive {
   0% {
     opacity: 0;
-    transform: translate3d(61.1vw, -13.45vh, 0) scale(6.466);
+    transform: translate3d(calc(50vw + 360%), calc(-50vh - 220%), 0) scale(6.466);
   }
 
   8% {
@@ -299,7 +299,7 @@ html[data-renderer="css-fallback"] .site-preloader__variant--webgl {
 @keyframes preloader-emblem-white-arrive {
   0% {
     opacity: 0;
-    transform: translate3d(62vw, -58vh, 0) scale(6);
+    transform: translate3d(calc(50vw + 340%), calc(-50vh - 200%), 0) scale(6);
   }
 
   8% {
