@@ -2079,6 +2079,48 @@ html[data-renderer="webgl"] .brand-set--webgl {
   width: 300px;
 }
 
+.card-purpose__box-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.card-purpose__box-image--glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+  animation: card-purpose-red-glow 4.6s infinite;
+}
+
+@keyframes card-purpose-red-glow {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.18, 1);
+  }
+
+  68% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+
+  80% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-purpose__box-image--glow {
+    opacity: 1;
+    animation: none;
+  }
+}
+
 .rift-mastery {
   position: relative;
   z-index: 3;
