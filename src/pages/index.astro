@@ -72,6 +72,35 @@ const arsenalRows = arsenalRowSequences.map(({ direction, images }) => ({
   })),
 }));
 
+const faqEntries = [
+  {
+    question: 'What is Prisma Rift?',
+    answer: 'Prisma Rift is a competitive 1v1 strategy card battler set across the floating Rift islands of Aethra.',
+  },
+  {
+    question: 'How does a match work?',
+    answer: "Deploy your cards, use your Champion's abilities, and outplay your rival to take control of the Prism Core.",
+  },
+  {
+    question: 'What are Chromas?',
+    answer: 'Chromas are the four forces shaping Aethra, each with its own Champions, cards, abilities, and playstyle.',
+  },
+  {
+    question: 'How can I join the playtest?',
+    answer: 'Use the Join now form to register your interest. Playtest access details will be shared with selected players.',
+  },
+  {
+    question: 'Which platforms will be supported?',
+    answer: 'Supported platforms will be announced closer to the playtest.',
+  },
+];
+
+const faqItems = [...faqEntries, ...faqEntries].map((entry, index) => ({
+  ...entry,
+  answerId: `faq-answer-${index + 1}`,
+  initiallyOpen: index === 0,
+}));
+
 const responsiveMaskVariables = [
   `--hero-mask-desktop:url("${heroDesktopMaskUrl}")`,
   `--hero-mask-tablet:url("${heroTabletMaskUrl}")`,
@@ -151,34 +180,93 @@ const responsiveMaskVariables = [
   </head>
   <body>
     <div class="site-preloader" role="status" aria-live="polite" aria-label="Loading Prisma Rift" data-preloader>
-      <svg
-        class="site-preloader__curtain"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <defs>
-          <mask id="preloader-reveal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
-            <rect width="100" height="100" fill="white" />
-            <rect class="site-preloader__mask-hole" x="43" y="43" width="14" height="14" rx="0.8" fill="black" />
-          </mask>
-        </defs>
-        <rect width="100" height="100" fill="#ff4f84" mask="url(#preloader-reveal-mask)" />
-      </svg>
+      <div class="site-preloader__variant site-preloader__variant--css">
+        <svg
+          class="site-preloader__curtain site-preloader__curtain--css"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <mask id="preloader-css-reveal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+              <rect width="100" height="100" fill="white" />
+              <polygon
+                class="site-preloader__mask-hole site-preloader__mask-hole--css"
+                data-preloader-mask-hole="css"
+                points="50,49 50,49 50,49 50,49"
+                fill="black"
+                opacity="0"
+              />
+            </mask>
+          </defs>
+          <rect width="100" height="100" fill="#050609" mask="url(#preloader-css-reveal-mask)" />
+        </svg>
 
-      <div class="site-preloader__center">
-        <div class="site-preloader__mark" aria-hidden="true">
-          <span></span>
-          <span></span>
+        <div class="site-preloader__center site-preloader__center--css">
+          <svg
+            class="site-preloader__emblem site-preloader__emblem--css"
+            data-preloader-emblem="css"
+            viewBox="828 420 258 240"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <g class="site-preloader__emblem-piece site-preloader__emblem-piece--white">
+              <path d="M854.659 506.097C854.659 511.659 859.167 516.167 864.728 516.167H902.491L943.084 434.554C946.413 427.86 941.544 420 934.067 420H864.728C859.167 420 854.659 424.508 854.659 430.07V506.097Z" />
+              <path d="M948.33 614.238C949.59 611.449 949.513 608.239 948.121 605.514L902.491 516.167L836.176 645.331C832.735 652.032 837.601 660 845.134 660H921.164C925.122 660 928.712 657.682 930.341 654.074L948.33 614.238Z" />
+            </g>
+            <path
+              class="site-preloader__emblem-piece site-preloader__emblem-piece--pink"
+              d="M956.982 420C949.505 420 944.636 427.86 947.966 434.554L986.298 511.623C987.72 514.481 987.702 517.844 986.25 520.687L948.208 595.176C944.787 601.876 949.653 609.826 957.177 609.826H1031.11C1034.87 609.826 1038.32 607.734 1040.05 604.399L1083.48 520.828C1085 517.908 1084.99 514.43 1083.47 511.514L1038.38 425.399C1036.64 422.08 1033.2 420 1029.46 420H956.982Z"
+            />
+          </svg>
         </div>
-        <p>Entering the Rift</p>
       </div>
 
-      <div class="site-preloader__progress" aria-hidden="true">
-        <span>Loading</span>
-        <output data-preloader-progress>00</output>
+      <div class="site-preloader__variant site-preloader__variant--webgl">
+        <svg
+          class="site-preloader__curtain site-preloader__curtain--webgl"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <mask id="preloader-webgl-reveal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+              <rect width="100" height="100" fill="white" />
+              <polygon
+                class="site-preloader__mask-hole site-preloader__mask-hole--webgl"
+                data-preloader-mask-hole="webgl"
+                points="50,50 50,50 50,50"
+                fill="black"
+                opacity="0"
+              />
+            </mask>
+          </defs>
+          <rect width="100" height="100" fill="#000" mask="url(#preloader-webgl-reveal-mask)" />
+        </svg>
+
+        <div class="site-preloader__center site-preloader__center--webgl">
+          <svg
+            class="site-preloader__emblem site-preloader__emblem--webgl"
+            data-preloader-emblem="webgl"
+            viewBox="753.722 420 413.196 239.988"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              class="site-preloader__emblem-piece site-preloader__emblem-piece--white"
+              d="M806.428 659.988H931.055L986.751 580.149L926.696 500.074L878.35 421.955H753.723L856.631 580.149H856.318L806.428 659.988Z"
+            />
+            <path
+              class="site-preloader__emblem-piece site-preloader__emblem-piece--pink"
+              d="M976.566 420.254L926.696 500.074H1036.8L986.751 580.149L1109.89 580.383L1159.32 510.772C1164.26 503.822 1166.85 495.479 1166.71 486.956L1166.27 459.402C1165.93 437.54 1148.11 420 1126.24 420H976.351L976.566 420.254Z"
+            />
+          </svg>
+        </div>
       </div>
+
+      <output data-preloader-progress hidden>00</output>
     </div>
 
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -186,6 +274,12 @@ const responsiveMaskVariables = [
       <defs>
         <clipPath id="hero-front-rounded-mask" clipPathUnits="objectBoundingBox">
           <path d="M 0 0.018 Q 0 0 0.01 0 L 0.372 0 Q 0.3805 0 0.388 0.007 L 0.426 0.043 Q 0.434 0.0505 0.445 0.0505 L 0.5555 0.0505 Q 0.5665 0.0505 0.574 0.043 L 0.611 0.007 Q 0.619 0 0.629 0 L 0.99 0 Q 1 0 1 0.018 L 1 0.878 Q 1 0.896 0.99 0.896 L 0.826 0.896 Q 0.8146 0.896 0.81 0.906 L 0.772 0.988 Q 0.7665 1 0.754 1 L 0.245 1 Q 0.233 1 0.227 0.988 L 0.177 0.907 Q 0.1724 0.896 0.16 0.896 L 0.01 0.896 Q 0 0.896 0 0.878 Z" />
+        </clipPath>
+        <clipPath id="hero-front-desktop-responsive-mask" clipPathUnits="objectBoundingBox">
+          <path
+            transform="scale(0.000540540540541 0.000990099009901)"
+            d="M313.772 903.602H20C8.95431 903.602 0 894.648 0 883.602V20C0 8.95431 8.95431 0 20 0H701.022C704.319 0 707.564 0.814738 710.469 2.37174L795.978 48.1958C798.884 49.7528 802.129 50.5676 805.425 50.5676H1044.57C1047.87 50.5676 1051.12 49.7528 1054.02 48.1958L1139.53 2.37174C1142.44 0.81474 1145.68 0 1148.98 0H1830C1841.05 0 1850 8.95431 1850 20V883.602C1850 894.648 1841.05 903.602 1830 903.602H1536.23C1531.18 903.602 1526.32 905.51 1522.62 908.943L1419.5 1004.66C1415.8 1008.09 1410.94 1010 1405.9 1010H444.103C439.056 1010 434.196 1008.09 430.497 1004.66L327.378 908.943C323.679 905.51 318.819 903.602 313.772 903.602Z"
+          />
         </clipPath>
         <clipPath id="hero-back-rounded-mask" clipPathUnits="objectBoundingBox">
           <path d="M 0.012 0 Q 0 0 0 0.018 L 0 0.982 Q 0 1 0.012 1 L 0.259 1 Q 0.2712 1 0.282 0.994 L 0.338 0.963 Q 0.3481 0.957 0.36 0.957 L 0.632 0.957 Q 0.6442 0.957 0.655 0.962 L 0.729 0.994 Q 0.7404 1 0.752 1 L 0.988 1 Q 1 1 1 0.982 L 1 0.018 Q 1 0 0.988 0 Z" />
@@ -791,55 +885,29 @@ const responsiveMaskVariables = [
             </aside>
 
             <div class="faq__accordion">
-            <article class="faq-item is-open" data-faq-item>
-              <button class="faq-item__toggle" type="button" aria-expanded="true" aria-controls="faq-answer-1">
-                <span>What is Prisma Rift?</span>
-              </button>
-              <div id="faq-answer-1" class="faq-item__answer" aria-hidden="false">
-                <p>Prisma Rift is a competitive 1v1 strategy card battler set across the floating Rift islands of Aethra.</p>
-              </div>
-              <button class="faq-item__state" type="button" aria-expanded="true" aria-controls="faq-answer-1">Close answer</button>
-            </article>
-
-            <article class="faq-item" data-faq-item>
-              <button class="faq-item__toggle" type="button" aria-expanded="false" aria-controls="faq-answer-2">
-                <span>How does a match work?</span>
-              </button>
-              <div id="faq-answer-2" class="faq-item__answer" aria-hidden="true">
-                <p>Deploy your cards, use your Champion's abilities, and outplay your rival to take control of the Prism Core.</p>
-              </div>
-              <button class="faq-item__state" type="button" aria-expanded="false" aria-controls="faq-answer-2">Show answer</button>
-            </article>
-
-            <article class="faq-item" data-faq-item>
-              <button class="faq-item__toggle" type="button" aria-expanded="false" aria-controls="faq-answer-3">
-                <span>What are Chromas?</span>
-              </button>
-              <div id="faq-answer-3" class="faq-item__answer" aria-hidden="true">
-                <p>Chromas are the four forces shaping Aethra, each with its own Champions, cards, abilities, and playstyle.</p>
-              </div>
-              <button class="faq-item__state" type="button" aria-expanded="false" aria-controls="faq-answer-3">Show answer</button>
-            </article>
-
-            <article class="faq-item" data-faq-item>
-              <button class="faq-item__toggle" type="button" aria-expanded="false" aria-controls="faq-answer-4">
-                <span>How can I join the playtest?</span>
-              </button>
-              <div id="faq-answer-4" class="faq-item__answer" aria-hidden="true">
-                <p>Use the Join now form to register your interest. Playtest access details will be shared with selected players.</p>
-              </div>
-              <button class="faq-item__state" type="button" aria-expanded="false" aria-controls="faq-answer-4">Show answer</button>
-            </article>
-
-            <article class="faq-item" data-faq-item>
-              <button class="faq-item__toggle" type="button" aria-expanded="false" aria-controls="faq-answer-5">
-                <span>Which platforms will be supported?</span>
-              </button>
-              <div id="faq-answer-5" class="faq-item__answer" aria-hidden="true">
-                <p>Supported platforms will be announced closer to the playtest.</p>
-              </div>
-              <button class="faq-item__state" type="button" aria-expanded="false" aria-controls="faq-answer-5">Show answer</button>
-            </article>
+              {faqItems.map(({ question, answer, answerId, initiallyOpen }) => (
+                <article class:list={['faq-item', { 'is-open': initiallyOpen }]} data-faq-item>
+                  <button
+                    class="faq-item__toggle"
+                    type="button"
+                    aria-expanded={String(initiallyOpen)}
+                    aria-controls={answerId}
+                  >
+                    <span>{question}</span>
+                  </button>
+                  <div id={answerId} class="faq-item__answer" aria-hidden={String(!initiallyOpen)}>
+                    <p>{answer}</p>
+                  </div>
+                  <button
+                    class="faq-item__state"
+                    type="button"
+                    aria-expanded={String(initiallyOpen)}
+                    aria-controls={answerId}
+                  >
+                    {initiallyOpen ? 'Close answer' : 'Show answer'}
+                  </button>
+                </article>
+              ))}
             </div>
           </div>
           </div>
@@ -929,34 +997,192 @@ const responsiveMaskVariables = [
         }
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const usesCssPreloader = root.dataset.renderer === 'css-fallback';
+        const preloaderVariant = usesCssPreloader ? 'css' : 'webgl';
+        const emblem = preloader.querySelector(`[data-preloader-emblem="${preloaderVariant}"]`);
+        const emblemPieces = emblem ? [...emblem.querySelectorAll('.site-preloader__emblem-piece')] : [];
+        const maskHole = preloader.querySelector(`[data-preloader-mask-hole="${preloaderVariant}"]`);
         const startedAt = window.__prismaLoaderStartedAt ?? performance.now();
-        const minimumDuration = reduceMotion ? 0 : 900;
+        const minimumDuration = reduceMotion ? 0 : 2750;
         const maximumDuration = 5000;
         const criticalImages = [...document.querySelectorAll('.hero__face--front img')];
         const totalSteps = criticalImages.length + 1;
         let completedSteps = 0;
-        let displayedProgress = 0;
-        let targetProgress = 0;
-        let progressFrame = 0;
+        let cssHoleGeometry = null;
+        let cssHoleScale = 0;
+        let cssHoleReveal = 0;
+        let cssHoleFrame = 0;
 
-        const renderProgress = () => {
-          displayedProgress += (targetProgress - displayedProgress) * 0.16;
-          if (Math.abs(targetProgress - displayedProgress) < 0.2) displayedProgress = targetProgress;
-          const roundedProgress = Math.min(100, Math.round(displayedProgress));
+        const renderCssHoleScale = (scale, scaleEmblem = false, reveal = cssHoleReveal) => {
+          if (!(maskHole instanceof SVGElement) || !cssHoleGeometry) return;
+          cssHoleScale = scale;
+          cssHoleReveal = Math.max(0, Math.min(1, reveal));
+          const { centerX, centerY, basePoints } = cssHoleGeometry;
+          const scaledPoints = basePoints
+            ? basePoints.map(([x, y]) => (
+                `${centerX + (x - centerX) * scale},${centerY + (y - centerY) * scale}`
+              ))
+            : [
+                `${centerX},${centerY - cssHoleGeometry.halfHeight * scale}`,
+                `${centerX + cssHoleGeometry.halfWidth * scale},${centerY}`,
+                `${centerX},${centerY + cssHoleGeometry.halfHeight * scale}`,
+                `${centerX - cssHoleGeometry.halfWidth * scale},${centerY}`,
+              ];
+
+          maskHole.setAttribute('points', scaledPoints.join(' '));
+          maskHole.setAttribute('opacity', cssHoleReveal.toFixed(4));
+
+          if (scaleEmblem && emblem instanceof SVGElement) {
+            emblem.style.transform = `scale(${scale})`;
+          }
+        };
+
+        const animateCssHoleScale = (
+          from,
+          to,
+          duration,
+          scaleEmblem = false,
+          ease = (value) => 1 - Math.pow(1 - value, 3),
+          revealHole = false,
+        ) => {
+          window.cancelAnimationFrame(cssHoleFrame);
+          if (reduceMotion || duration <= 0) {
+            renderCssHoleScale(to, scaleEmblem, revealHole ? 1 : cssHoleReveal);
+            return;
+          }
+
+          const animationStartedAt = performance.now();
+          const renderFrame = (now) => {
+            const progress = Math.max(0, Math.min(1, (now - animationStartedAt) / duration));
+            const easedProgress = ease(progress);
+            renderCssHoleScale(
+              from + (to - from) * easedProgress,
+              scaleEmblem,
+              revealHole ? easedProgress : cssHoleReveal,
+            );
+            if (progress < 1) cssHoleFrame = window.requestAnimationFrame(renderFrame);
+          };
+          cssHoleFrame = window.requestAnimationFrame(renderFrame);
+        };
+
+        const syncCssRevealHole = () => {
+          if (!(emblem instanceof SVGElement) || !(maskHole instanceof SVGElement)) return;
+
+          const viewportWidth = Math.max(1, document.documentElement.clientWidth);
+          const viewportHeight = Math.max(1, window.innerHeight);
+          const emblemRect = emblem.getBoundingClientRect();
+
+          if (usesCssPreloader) {
+            // Exact proportions from the selected CSS preloader frame.
+            const centerX = emblemRect.left + emblemRect.width * (117.5 / 258);
+            const centerY = emblemRect.top + emblemRect.height * (95.5 / 240);
+            const holeWidth = Math.max(1, emblemRect.width * (87 / 258));
+            const holeHeight = Math.max(1, emblemRect.height * (175 / 240));
+            const normalizedCenterX = centerX / viewportWidth * 100;
+            const normalizedCenterY = centerY / viewportHeight * 100;
+            const revealScale = (viewportWidth / holeWidth + viewportHeight / holeHeight) * 1.08;
+            cssHoleGeometry = {
+              centerX: normalizedCenterX,
+              centerY: normalizedCenterY,
+              halfWidth: holeWidth / viewportWidth * 50,
+              halfHeight: holeHeight / viewportHeight * 50,
+              revealScale,
+            };
+          } else {
+            // Exact proportions from the selected WebGL preloader frame.
+            // Its central counterform is a triangle, so retain all three
+            // vertices instead of approximating it with a generic shape.
+            const viewWidth = 413.196;
+            const viewHeight = 239.988;
+            const toViewportPoint = ([x, y]) => [
+              (emblemRect.left + emblemRect.width * (x / viewWidth)) / viewportWidth * 100,
+              (emblemRect.top + emblemRect.height * (y / viewHeight)) / viewportHeight * 100,
+            ];
+            const basePoints = [
+              toViewportPoint([171.778, 80]),
+              toViewportPoint([233.278, 160]),
+              toViewportPoint([283.278, 80]),
+            ];
+            const [normalizedCenterX, normalizedCenterY] = toViewportPoint([227.528, 120]);
+            const scaledTriangle = (scale) => basePoints.map(([x, y]) => [
+              normalizedCenterX + (x - normalizedCenterX) * scale,
+              normalizedCenterY + (y - normalizedCenterY) * scale,
+            ]);
+            const containsPoint = ([pointX, pointY], points) => {
+              let inside = false;
+              for (let index = 0, previous = points.length - 1; index < points.length; previous = index++) {
+                const [x, y] = points[index];
+                const [previousX, previousY] = points[previous];
+                const intersects = ((y > pointY) !== (previousY > pointY))
+                  && pointX < ((previousX - x) * (pointY - y)) / (previousY - y) + x;
+                if (intersects) inside = !inside;
+              }
+              return inside;
+            };
+            const viewportCorners = [[0, 0], [100, 0], [100, 100], [0, 100]];
+            const coversViewport = (scale) => {
+              const points = scaledTriangle(scale);
+              return viewportCorners.every((corner) => containsPoint(corner, points));
+            };
+            let lowerScale = 1;
+            let upperScale = 2;
+            while (upperScale < 4096 && !coversViewport(upperScale)) upperScale *= 2;
+            for (let iteration = 0; iteration < 24; iteration += 1) {
+              const middleScale = (lowerScale + upperScale) / 2;
+              if (coversViewport(middleScale)) upperScale = middleScale;
+              else lowerScale = middleScale;
+            }
+            cssHoleGeometry = {
+              centerX: normalizedCenterX,
+              centerY: normalizedCenterY,
+              basePoints,
+              revealScale: upperScale * 1.04,
+            };
+          }
+          renderCssHoleScale(cssHoleScale);
+          preloader.style.setProperty('--preloader-hole-scale', cssHoleGeometry.revealScale.toFixed(3));
+        };
+
+        let assemblyReady = Promise.resolve();
+        if (emblem instanceof SVGElement && maskHole instanceof SVGElement) {
+          syncCssRevealHole();
+          window.requestAnimationFrame(syncCssRevealHole);
+          window.addEventListener('resize', syncCssRevealHole, { passive: true });
+          window.visualViewport?.addEventListener('resize', syncCssRevealHole, { passive: true });
+          const waitForEmblemPiece = (piece) => new Promise((resolve) => {
+            if (reduceMotion || !(piece instanceof SVGElement)) {
+              resolve();
+              return;
+            }
+
+            let settled = false;
+            const finish = () => {
+              if (settled) return;
+              settled = true;
+              resolve();
+            };
+            piece.addEventListener('animationend', finish, { once: true });
+            window.setTimeout(finish, 3200);
+          });
+
+          assemblyReady = Promise.all(emblemPieces.map(waitForEmblemPiece)).then(() => {
+            syncCssRevealHole();
+            // Prepare the exact counterform while it is still fully opaque.
+            // The opening and the emblem now scale as one continuous move.
+            renderCssHoleScale(1, false, 0);
+            preloader.classList.add('is-assembled');
+          });
+        }
+
+        const setProgress = (progress) => {
+          const roundedProgress = Math.min(100, Math.round(progress));
           progressOutput.value = String(roundedProgress).padStart(2, '0');
           progressOutput.textContent = String(roundedProgress).padStart(2, '0');
-          preloader.style.setProperty('--loader-progress', `${roundedProgress}%`);
-
-          if (displayedProgress < targetProgress) {
-            progressFrame = window.requestAnimationFrame(renderProgress);
-          }
         };
 
         const updateProgress = () => {
           completedSteps += 1;
-          targetProgress = Math.min(100, (completedSteps / totalSteps) * 100);
-          window.cancelAnimationFrame(progressFrame);
-          progressFrame = window.requestAnimationFrame(renderProgress);
+          setProgress((completedSteps / totalSteps) * 100);
         };
 
         const waitForImage = (image) => new Promise((resolve) => {
@@ -983,20 +1209,32 @@ const responsiveMaskVariables = [
         const criticalReady = Promise.all([imageReady, fontsReady]);
         const safetyTimeout = new Promise((resolve) => window.setTimeout(resolve, maximumDuration));
 
-        Promise.race([criticalReady, safetyTimeout]).then(() => {
+        Promise.all([Promise.race([criticalReady, safetyTimeout]), assemblyReady]).then(() => {
           const remainingMinimum = Math.max(0, minimumDuration - (performance.now() - startedAt));
           window.setTimeout(() => {
-            targetProgress = 100;
-            displayedProgress = 100;
-            renderProgress();
-            root.classList.add('is-revealing');
+            setProgress(100);
+            if (cssHoleGeometry) {
+              root.classList.add('is-revealing');
+              animateCssHoleScale(
+                1,
+                cssHoleGeometry.revealScale,
+                1120,
+                true,
+                (value) => value < 0.5
+                  ? 16 * Math.pow(value, 5)
+                  : 1 - Math.pow(-2 * value + 2, 5) / 2,
+                true,
+              );
+            } else {
+              root.classList.add('is-revealing');
+            }
 
             window.setTimeout(() => {
               preloader.hidden = true;
               root.classList.remove('is-preloading', 'is-revealing');
               root.classList.add('is-loaded');
               window.dispatchEvent(new CustomEvent('prisma:loader-complete'));
-            }, reduceMotion ? 40 : 1100);
+            }, reduceMotion ? 40 : 1200);
           }, remainingMinimum);
         });
       })();
@@ -1021,6 +1259,13 @@ const responsiveMaskVariables = [
 
         applyDesktopStageScale();
         window.addEventListener('resize', applyDesktopStageScale, { passive: true });
+        // Hiding the preloader restores the vertical scrollbar. That changes
+        // documentElement.clientWidth without a guaranteed window resize,
+        // leaving the 1920px CSS stage a scrollbar-width too wide. Recompute
+        // the stage before ScrollTrigger performs its loader-complete refresh.
+        window.addEventListener('prisma:loader-complete', applyDesktopStageScale, { once: true });
+        const stageViewportObserver = new ResizeObserver(applyDesktopStageScale);
+        stageViewportObserver.observe(document.documentElement);
       })();
     </script>
 
@@ -1120,6 +1365,10 @@ const responsiveMaskVariables = [
                 paused: true,
               },
             );
+            // autoSplit runs again when zooming or resizing changes line
+            // wrapping. Preserve the current reveal state instead of leaving
+            // the newly-created animation paused at opacity zero.
+            if (visible) animation.progress(1);
             return animation;
           },
         });
@@ -1431,7 +1680,12 @@ const responsiveMaskVariables = [
           }
         }
 
-        const addTabletTextReveal = (trigger, elements, start = 'top 84%') => {
+        const addTabletTextReveal = (
+          trigger,
+          elements,
+          start = 'top 84%',
+          forceIntersectionObserver = false,
+        ) => {
           if (!trigger || elements.length === 0) return;
           const textReveal = createResponsiveTextReveal(elements, {
             duration: 0.74,
@@ -1442,7 +1696,7 @@ const responsiveMaskVariables = [
             startY: 32,
           });
 
-          if (isMobileLayout) {
+          if (isMobileLayout || forceIntersectionObserver) {
             const textObserver = new IntersectionObserver((entries) => {
               entries.forEach((entry) => {
                 if (entry.isIntersecting) {
@@ -1517,6 +1771,8 @@ const responsiveMaskVariables = [
         addTabletTextReveal(
           footerCta,
           [...document.querySelectorAll('.site-footer__cta [data-standard-reveal]')],
+          'top 84%',
+          true,
         );
 
         const revealTargets = [
@@ -2591,6 +2847,19 @@ const responsiveMaskVariables = [
 
         window.addEventListener('prisma:webgl-hero-ready', syncHeroRendererToCurrentScene);
 
+        if (!usesWebGLHero) {
+          window.addEventListener('prisma:loader-complete', () => {
+            // The CSS hero must be measured after the scrollbar has returned,
+            // not against the wider preloader-locked viewport. Commit the
+            // corrected rect immediately so neither edge of the mask retains
+            // the stale preloader width.
+            updateViewport();
+            measure();
+            renderHero(transitionState.progress);
+            requestSectionScrollRender();
+          }, { once: true });
+        }
+
         window.addEventListener('resize', () => {
           updateViewport();
           measure();
@@ -3163,9 +3432,16 @@ const responsiveMaskVariables = [
           const naturalBottom = Math.max(contentBottom, headerBottom);
           const bottomGap = viewportHeight * 0.1;
           const minimumScrollDistance = viewportHeight * 1.05;
+          const readingHoldDistance = viewportHeight * 0.5;
 
           faqTravel = Math.max(0, naturalBottom + bottomGap - viewportHeight);
-          const scrollDistance = Math.max(minimumScrollDistance, faqTravel);
+          // Keep a real scroll interval after the final question has become
+          // fully visible. Without this dwell the last item and the whole FAQ
+          // used to fade at the same time, making the final cards unreadable.
+          const scrollDistance = Math.max(
+            minimumScrollDistance,
+            faqTravel + readingHoldDistance,
+          );
           section.style.setProperty('--faq-scroll-distance', `${scrollDistance}px`);
         };
 
@@ -3208,18 +3484,18 @@ const responsiveMaskVariables = [
             : faqContent
               ? clampTextProgress(progress)
               : progress;
-          textReveal.setVisible(visualProgress >= 0.03 && visualProgress < 0.78);
+          textReveal.setVisible(visualProgress >= 0.03 && visualProgress < 0.9);
 
           if (faqContent) {
             if (faqScene) {
               faqScene.style.setProperty(
                 '--faq-scroll-y',
-                `${(-faqTravel * smoothTextProgress(clampTextProgress(progress / 0.84))).toFixed(2)}px`,
+                `${(-faqTravel * smoothTextProgress(clampTextProgress(progress / 0.7))).toFixed(2)}px`,
               );
             }
 
             const supportReveal = smoothTextProgress(
-              clampTextProgress((visualProgress - 0.12) / 0.32),
+              clampTextProgress((visualProgress - 0.08) / 0.24),
             );
 
             if (faqSupport) {
@@ -3230,9 +3506,15 @@ const responsiveMaskVariables = [
               });
             }
 
+            const faqItemStagger = faqItems.length > 1
+              ? 0.36 / (faqItems.length - 1)
+              : 0;
+
             faqItems.forEach((item, index) => {
               const itemReveal = smoothTextProgress(
-                clampTextProgress((visualProgress - 0.15 - index * 0.055) / 0.34),
+                clampTextProgress(
+                  (visualProgress - 0.1 - index * faqItemStagger) / 0.22,
+                ),
               );
 
               gsap.set(item, {
@@ -3243,11 +3525,11 @@ const responsiveMaskVariables = [
             });
 
             if (faqStage) {
-              // Hold the FAQ until the Arsenal frame is already entering.
-              // Their overlap is derived from the section heights, so this
-              // stays consistent across viewport heights without device rules.
+              // All cards are fully visible by roughly 68% progress. Preserve
+              // them through a dedicated reading phase, then hand off softly
+              // to Arsenal only in the final tenth of the section.
               const faqExit = smoothTextProgress(
-                clampTextProgress((progress - 0.68) / 0.32),
+                clampTextProgress((progress - 0.9) / 0.1),
               );
               gsap.set(faqStage, {
                 autoAlpha: 1 - faqExit,
