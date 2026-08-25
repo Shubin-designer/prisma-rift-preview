@@ -2159,7 +2159,10 @@ const responsiveMaskVariables = [
           siteStage.style.setProperty('--card-purpose-scene-scale', String(cardPurposeSceneScale));
           siteStage.style.setProperty('--inside-mask-top', `${insideMaskTop}px`);
           heroShape.style.setProperty('--hero-scene-height', `${firstScreenHeight - 64}px`);
-          heroShape.style.setProperty('--chroma-stage-height', `${firstScreenHeight - 60}px`);
+          heroShape.style.setProperty(
+            '--chroma-stage-height',
+            `${firstScreenHeight - chromaInset * 2}px`,
+          );
           heroShape.style.setProperty('--chroma-stage-width', `${chromaStageWidth}px`);
           syncSiteShellHeight();
         };
@@ -2191,10 +2194,11 @@ const responsiveMaskVariables = [
             endHeight: 697,
             secondDocumentTop,
             secondTop,
+            chromasInset: chromaInset,
             chromasLeft: chromaInset,
-            chromasTop: (chromasDocumentTop - screenDocumentTop) / siteScale + 30,
+            chromasTop: (chromasDocumentTop - screenDocumentTop) / siteScale + chromaInset,
             chromasWidth: 1920 - chromaInset * 2,
-            chromasHeight: window.innerHeight / siteScale - 60,
+            chromasHeight: window.innerHeight / siteScale - chromaInset * 2,
             chromasDocumentTop,
             thirdHoldHeight: window.innerHeight / siteScale * 0.35,
             screenDocumentTop,
@@ -2381,12 +2385,23 @@ const responsiveMaskVariables = [
             height: lerp(frontRect.height, backRect.height, cardMorphProgress),
           };
 
-          const proxyLayout = backSideActive ? backLayout : frontLayout;
-          heroShape.style.left = `${proxyLayout.left}px`;
-          heroShape.style.top = `${proxyLayout.top}px`;
-          heroShape.style.width = `${proxyLayout.width}px`;
-          heroShape.style.height = `${proxyLayout.height}px`;
-          heroShape.style.setProperty('--hero-layout-scale', String(backSideActive ? secondSceneScale : 1));
+          // CSS and WebGL must use one physical card throughout Hero ->
+          // Command. A face-based layout switch at 90deg made the CSS card
+          // rotate at full size and then appear at the smaller Command size.
+          const cardMorphLayout = {
+            left: lerp(frontLayout.left, backLayout.left, cardMorphProgress),
+            top: lerp(frontLayout.top, backLayout.top, cardMorphProgress),
+            width: lerp(frontLayout.width, backLayout.width, cardMorphProgress),
+            height: lerp(frontLayout.height, backLayout.height, cardMorphProgress),
+          };
+          heroShape.style.left = `${cardMorphLayout.left}px`;
+          heroShape.style.top = `${cardMorphLayout.top}px`;
+          heroShape.style.width = `${cardMorphLayout.width}px`;
+          heroShape.style.height = `${cardMorphLayout.height}px`;
+          heroShape.style.setProperty(
+            '--hero-layout-scale',
+            String(lerp(1, secondSceneScale, cardMorphProgress)),
+          );
           heroShape.style.setProperty('--hero-scene-scale', '1');
           heroShape.style.setProperty('--hero-card-flip', `${cardRotation.toFixed(3)}deg`);
           heroShape.style.setProperty('--hero-depth-background', `${(-26 * depthProgress).toFixed(2)}px`);
@@ -2619,7 +2634,7 @@ const responsiveMaskVariables = [
           };
           const chromaLayout = {
             left: geometry.chromasLeft,
-            top: scrollTopInStage + 30 / siteScale,
+            top: scrollTopInStage + geometry.chromasInset,
             width: geometry.chromasWidth,
             height: geometry.chromasHeight,
           };
@@ -2638,12 +2653,25 @@ const responsiveMaskVariables = [
             width: lerp(commandRect.width, chromaRect.width, chromaExpansionProgress),
             height: lerp(commandRect.height, chromaRect.height, chromaExpansionProgress),
           };
-          const proxyLayout = chromaSideActive ? chromaLayout : commandLayout;
-          heroShape.style.left = `${proxyLayout.left}px`;
-          heroShape.style.top = `${proxyLayout.top}px`;
-          heroShape.style.width = `${proxyLayout.width}px`;
-          heroShape.style.height = `${proxyLayout.height}px`;
-          heroShape.style.setProperty('--hero-layout-scale', String(chromaSideActive ? 1 : secondSceneScale));
+          // Keep the DOM/CSS proxy on the exact same continuous geometry as
+          // the WebGL Chroma face. Switching the proxy from commandLayout to
+          // chromaLayout at the edge-on frame made the CSS card jump to a
+          // second full-size instance and made the WebGL overlay appear to
+          // recalculate independently at the second -> third scene boundary.
+          const activeChromaLayout = {
+            left: lerp(commandLayout.left, chromaLayout.left, chromaExpansionProgress),
+            top: lerp(commandLayout.top, chromaLayout.top, chromaExpansionProgress),
+            width: lerp(commandLayout.width, chromaLayout.width, chromaExpansionProgress),
+            height: lerp(commandLayout.height, chromaLayout.height, chromaExpansionProgress),
+          };
+          heroShape.style.left = `${activeChromaLayout.left}px`;
+          heroShape.style.top = `${activeChromaLayout.top}px`;
+          heroShape.style.width = `${activeChromaLayout.width}px`;
+          heroShape.style.height = `${activeChromaLayout.height}px`;
+          heroShape.style.setProperty(
+            '--hero-layout-scale',
+            String(lerp(secondSceneScale, 1, chromaExpansionProgress)),
+          );
           heroShape.style.opacity = '1';
           heroShape.style.pointerEvents = 'auto';
           heroShape.style.setProperty('--hero-card-flip', `${(-180 - 180 * secondFlipProgress).toFixed(3)}deg`);
@@ -2687,6 +2715,16 @@ const responsiveMaskVariables = [
         const secondTransitionState = { progress: 0 };
         renderSecondTransition(0);
 
+        // The second section is 3.6 viewports tall. Its former renderer ended
+        // at `bottom bottom` (one full viewport before Chroma started), so the
+        // absolute CSS card stopped following scroll, left the viewport, and
+        // was then placed back by renderThirdScreenHold. Keep the same motion
+        // duration, but finish it at the real section boundary instead.
+        const secondTransitionStart = 0.555;
+        const getSecondTransitionProgress = (sectionProgress) => clamp01(
+          (sectionProgress - secondTransitionStart) / (1 - secondTransitionStart),
+        );
+
         let heroSequenceEnded = false;
         const setHeroSequenceEnded = (ended) => {
           if (heroSequenceEnded === ended) return;
@@ -2703,10 +2741,10 @@ const responsiveMaskVariables = [
           if (phase === 'before' || window.scrollY < firstScreenEnd - 1) return;
 
           renderSecondScreenArrival(1);
-          const transitionProgress = clamp01((progress - 0.385) / 0.615);
+          const transitionProgress = getSecondTransitionProgress(progress);
           secondTransitionState.progress = transitionProgress;
           renderSecondTransition(transitionProgress);
-        });
+        }, { endAtSectionBottom: true });
 
         const renderThirdScreenHold = () => {
           if (!geometry || window.scrollY < geometry.chromasDocumentTop - 1) return;
@@ -2824,13 +2862,13 @@ const responsiveMaskVariables = [
             const secondStart = geometry.secondDocumentTop;
             const secondEnd = Math.max(
               secondStart + 1,
-              secondStart + secondScreen.offsetHeight * siteScale - window.innerHeight,
+              secondStart + secondScreen.offsetHeight * siteScale,
             );
             const secondProgress = clamp01(
               (window.scrollY - secondStart) / (secondEnd - secondStart),
             );
             renderSecondScreenArrival(1);
-            renderSecondTransition(clamp01((secondProgress - 0.385) / 0.615));
+            renderSecondTransition(getSecondTransitionProgress(secondProgress));
             return;
           }
 
