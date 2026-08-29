@@ -1972,8 +1972,70 @@ html[data-renderer="webgl"] .brand-set--webgl {
 }
 
 .card-purpose__showcase {
+  --card-purpose-glow-blur: 40px;
+  --card-purpose-glow-duration: 6.4s;
+  --card-purpose-glow-min-opacity: 0.1;
+  --card-purpose-glow-max-opacity: 0.56;
+  --card-purpose-glow-scale: 1.11;
   position: absolute;
   inset: 0;
+}
+
+.card-purpose__glow {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  width: 268px;
+  height: 376px;
+  max-width: none;
+  pointer-events: none;
+  filter: blur(var(--card-purpose-glow-blur));
+  mix-blend-mode: screen;
+  opacity: var(--card-purpose-glow-min-opacity);
+  transform: rotate(var(--card-purpose-glow-rotation, 0deg)) scale(0.98);
+  transform-origin: 50% 50%;
+  animation: card-purpose-glow-pulse var(--card-purpose-glow-duration) ease-in-out infinite;
+  will-change: filter, opacity, transform;
+}
+
+.card-purpose__glow--left {
+  --card-purpose-glow-rotation: -6deg;
+  top: 365px;
+  left: 415px;
+  animation-delay: -0.8s;
+}
+
+.card-purpose__glow--center {
+  top: 300px;
+  left: 790px;
+}
+
+.card-purpose__glow--right {
+  --card-purpose-glow-rotation: 5deg;
+  top: 350px;
+  left: 1165px;
+  animation-delay: -1.6s;
+}
+
+@keyframes card-purpose-glow-pulse {
+  0%,
+  100% {
+    opacity: var(--card-purpose-glow-min-opacity);
+    transform: rotate(var(--card-purpose-glow-rotation, 0deg)) scale(0.98);
+  }
+
+  50% {
+    opacity: var(--card-purpose-glow-max-opacity);
+    transform: rotate(var(--card-purpose-glow-rotation, 0deg)) scale(var(--card-purpose-glow-scale));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-purpose__glow {
+    animation: none;
+    opacity: var(--card-purpose-glow-max-opacity);
+    transform: rotate(var(--card-purpose-glow-rotation, 0deg));
+  }
 }
 
 .card-purpose__card {
@@ -2083,42 +2145,6 @@ html[data-renderer="webgl"] .brand-set--webgl {
   display: block;
   width: 100%;
   height: auto;
-}
-
-.card-purpose__box-image--glow {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  will-change: opacity;
-  animation: card-purpose-red-glow 4.6s infinite;
-}
-
-@keyframes card-purpose-red-glow {
-  0% {
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.33, 0, 0.18, 1);
-  }
-
-  68% {
-    opacity: 1;
-    animation-timing-function: linear;
-  }
-
-  80% {
-    opacity: 1;
-    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-purpose__box-image--glow {
-    opacity: 1;
-    animation: none;
-  }
 }
 
 .rift-mastery {
@@ -2823,7 +2849,7 @@ html[data-renderer="webgl"] .brand-set--webgl {
 
 .inside-rift__slide::after {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   right: 0;
   bottom: 0;
   left: 0;
@@ -2835,7 +2861,7 @@ html[data-renderer="webgl"] .brand-set--webgl {
 
 .inside-rift__caption {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   right: 64px;
   bottom: 64px;
   left: 64px;
@@ -2874,11 +2900,12 @@ html[data-renderer="webgl"] .brand-set--webgl {
   position: absolute;
   z-index: 11;
   top: 1019px;
-  left: 854px;
+  left: calc(50% - 92px);
   display: grid;
-  grid-template-columns: 56px 96px 60px;
+  grid-template-columns: 28px 96px 28px;
+  column-gap: 16px;
   align-items: center;
-  width: 212px;
+  width: 184px;
   height: 35px;
 }
 
@@ -2895,12 +2922,12 @@ html[data-renderer="webgl"] .brand-set--webgl {
 }
 
 .inside-rift__arrow--previous {
-  justify-self: end;
+  justify-self: center;
 }
 
 .inside-rift__arrow--next {
-  justify-self: start;
-  margin-left: 30px;
+  justify-self: center;
+  margin-left: 0;
 }
 
 .inside-rift__arrow span {
@@ -4169,10 +4196,24 @@ html[data-renderer="webgl"] .brand-set--webgl {
     width: 205px;
   }
 
+  .card-purpose__glow--left {
+    top: 370px;
+    left: 70px;
+    width: 205px;
+    height: auto;
+  }
+
   .card-purpose__card--center {
     top: 345px;
     left: calc(50% - 107px);
     width: 215px;
+  }
+
+  .card-purpose__glow--center {
+    top: 345px;
+    left: calc(50% - 107px);
+    width: 215px;
+    height: auto;
   }
 
   .card-purpose__card--right {
@@ -4180,6 +4221,14 @@ html[data-renderer="webgl"] .brand-set--webgl {
     right: 70px;
     left: auto;
     width: 205px;
+  }
+
+  .card-purpose__glow--right {
+    top: 370px;
+    right: 70px;
+    left: auto;
+    width: 205px;
+    height: auto;
   }
 
   .card-purpose__boxes {
@@ -4430,7 +4479,7 @@ html[data-renderer="webgl"] .brand-set--webgl {
 
   .inside-rift__controls {
     top: 752px;
-    left: calc(50% - 106px);
+    left: calc(50% - 92px);
     opacity: 1;
   }
 
@@ -5259,13 +5308,32 @@ html[data-renderer="webgl"] .brand-set--webgl {
     width: 36%;
   }
 
+  .card-purpose__glow--left {
+    top: 43%;
+    left: 1%;
+    width: 36%;
+  }
+
   .card-purpose__card--center {
     top: 40%;
     left: 32%;
     width: 36%;
   }
 
+  .card-purpose__glow--center {
+    top: 40%;
+    left: 32%;
+    width: 36%;
+  }
+
   .card-purpose__card--right {
+    top: 43%;
+    right: 1%;
+    left: auto;
+    width: 36%;
+  }
+
+  .card-purpose__glow--right {
     top: 43%;
     right: 1%;
     left: auto;
