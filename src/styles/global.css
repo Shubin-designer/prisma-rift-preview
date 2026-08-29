@@ -2002,7 +2002,6 @@ html[data-renderer="webgl"] .brand-set--webgl {
   --card-purpose-glow-rotation: -6deg;
   top: 365px;
   left: 415px;
-  animation-delay: -0.8s;
 }
 
 .card-purpose__glow--center {
@@ -2014,7 +2013,6 @@ html[data-renderer="webgl"] .brand-set--webgl {
   --card-purpose-glow-rotation: 5deg;
   top: 350px;
   left: 1165px;
-  animation-delay: -1.6s;
 }
 
 @keyframes card-purpose-glow-pulse {
