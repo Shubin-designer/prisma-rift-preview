@@ -1973,10 +1973,7 @@ html[data-renderer="webgl"] .brand-set--webgl {
 
 .card-purpose__showcase {
   --card-purpose-glow-blur: 40px;
-  --card-purpose-glow-duration: 6.4s;
-  --card-purpose-glow-min-opacity: 0.1;
-  --card-purpose-glow-max-opacity: 0.56;
-  --card-purpose-glow-scale: 1.11;
+  --card-purpose-glow-opacity: 0.56;
   position: absolute;
   inset: 0;
 }
@@ -1991,11 +1988,9 @@ html[data-renderer="webgl"] .brand-set--webgl {
   pointer-events: none;
   filter: blur(var(--card-purpose-glow-blur));
   mix-blend-mode: screen;
-  opacity: var(--card-purpose-glow-min-opacity);
-  transform: rotate(var(--card-purpose-glow-rotation, 0deg)) scale(0.98);
+  opacity: var(--card-purpose-glow-opacity);
+  transform: rotate(var(--card-purpose-glow-rotation, 0deg));
   transform-origin: 50% 50%;
-  animation: card-purpose-glow-pulse var(--card-purpose-glow-duration) ease-in-out infinite;
-  will-change: filter, opacity, transform;
 }
 
 .card-purpose__glow--left {
@@ -2013,27 +2008,6 @@ html[data-renderer="webgl"] .brand-set--webgl {
   --card-purpose-glow-rotation: 5deg;
   top: 350px;
   left: 1165px;
-}
-
-@keyframes card-purpose-glow-pulse {
-  0%,
-  100% {
-    opacity: var(--card-purpose-glow-min-opacity);
-    transform: rotate(var(--card-purpose-glow-rotation, 0deg)) scale(0.98);
-  }
-
-  50% {
-    opacity: var(--card-purpose-glow-max-opacity);
-    transform: rotate(var(--card-purpose-glow-rotation, 0deg)) scale(var(--card-purpose-glow-scale));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-purpose__glow {
-    animation: none;
-    opacity: var(--card-purpose-glow-max-opacity);
-    transform: rotate(var(--card-purpose-glow-rotation, 0deg));
-  }
 }
 
 .card-purpose__card {
@@ -2857,7 +2831,30 @@ html[data-renderer="webgl"] .brand-set--webgl {
   pointer-events: none;
 }
 
-.inside-rift__caption {
+.inside-rift__persistent-shade,
+.inside-rift__persistent-caption {
+  display: none;
+}
+
+html[data-renderer="css-fallback"] .inside-rift__slide::after,
+html[data-renderer="css-fallback"] .inside-rift__caption {
+  display: none;
+}
+
+html[data-renderer="css-fallback"] .inside-rift__persistent-shade {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  height: 48%;
+  background: linear-gradient(0deg, rgb(5 6 9 / 82%) 0%, rgb(5 6 9 / 30%) 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.inside-rift__caption,
+.inside-rift__persistent-caption {
   position: absolute;
   z-index: 4;
   right: 64px;
@@ -2867,7 +2864,12 @@ html[data-renderer="webgl"] .brand-set--webgl {
   color: #fff;
 }
 
-.inside-rift__caption h3 {
+html[data-renderer="css-fallback"] .inside-rift__persistent-caption {
+  display: block;
+}
+
+.inside-rift__caption h3,
+.inside-rift__persistent-caption h3 {
   margin: 0;
   font-family: "Milford Condensed", sans-serif;
   font-size: 48px;
@@ -2877,7 +2879,8 @@ html[data-renderer="webgl"] .brand-set--webgl {
   text-transform: uppercase;
 }
 
-.inside-rift__caption p {
+.inside-rift__caption p,
+.inside-rift__persistent-caption p {
   margin: 16px 0 0;
   font-size: 18px;
   font-weight: 400;
@@ -4458,18 +4461,21 @@ html[data-renderer="webgl"] .brand-set--webgl {
     transform: none;
   }
 
-  .inside-rift__caption {
+  .inside-rift__caption,
+  .inside-rift__persistent-caption {
     right: 20px;
     bottom: 38px;
     left: 20px;
     width: calc(100% - 40px);
   }
 
-  .inside-rift__caption h3 {
+  .inside-rift__caption h3,
+  .inside-rift__persistent-caption h3 {
     font-size: 40px;
   }
 
-  .inside-rift__caption p {
+  .inside-rift__caption p,
+  .inside-rift__persistent-caption p {
     margin-top: 12px;
     font-size: 18px;
     line-height: 22px;
@@ -5508,19 +5514,22 @@ html[data-renderer="webgl"] .brand-set--webgl {
     -webkit-mask-image: var(--inside-rift-mask-mobile);
   }
 
-  .inside-rift__caption {
+  .inside-rift__caption,
+  .inside-rift__persistent-caption {
     right: 16px;
     bottom: 34px;
     left: 16px;
     width: calc(100% - 32px);
   }
 
-  .inside-rift__caption h3 {
+  .inside-rift__caption h3,
+  .inside-rift__persistent-caption h3 {
     font-size: 32px;
     line-height: 35px;
   }
 
-  .inside-rift__caption p {
+  .inside-rift__caption p,
+  .inside-rift__persistent-caption p {
     margin-top: 12px;
     font-size: 15px;
     line-height: 18px;

@@ -454,7 +454,7 @@ const responsiveMaskVariables = [
 
                 <div class="chroma-stage__ui" data-chroma-ui>
                   <div class="chromas__heading">
-                    <p data-chroma-heading-reveal>The four Chromas</p>
+                    <p data-chroma-heading-reveal>The&nbsp;four&nbsp;Chromas</p>
                     <h2 id="chromas-title">
                       <span data-chroma-heading-reveal>Choose your</span>
                       <span data-chroma-heading-reveal>chroma</span>
@@ -812,6 +812,11 @@ const responsiveMaskVariables = [
                     <p>Not a shard at all, but the dead space between them — where light bends, sound dies, and drifting ruins never see the sun. Few enter the Hollow; fewer return. In its silence dwells the Static Choir — and it is always listening.</p>
                   </figcaption>
                 </figure>
+                <div class="inside-rift__persistent-shade" aria-hidden="true"></div>
+                <div class="inside-rift__persistent-caption" data-inside-rift-persistent-copy aria-hidden="true">
+                  <h3 data-inside-rift-persistent-title>The Ashen Reach</h3>
+                  <p data-inside-rift-persistent-body>A shard that never stopped burning. Rivers of lava carve between shattered colosseums, and the air tastes of ash and iron. Here strength is the only currency and the arena the only court. This scorched reach is the home of the Ember Legion.</p>
+                </div>
                 </div>
               </div>
             </div>
@@ -3328,7 +3333,7 @@ const responsiveMaskVariables = [
               rotationZ: 0,
               opacity: flipProgress >= 0.5 ? layoutReveal : 0,
             },
-            gradientOpacity: insideGalleryCopyProgress,
+            gradientOpacity: flipProgress >= 0.5 ? 1 : 0,
             copyOpacity: insideGalleryCopyProgress,
           });
           insideTextReveal.setVisible(
@@ -3442,7 +3447,7 @@ const responsiveMaskVariables = [
               rotationZ: -15 * exitMotionEase,
               opacity: exitOpacity,
             },
-            gradientOpacity: galleryCopyOpacity,
+            gradientOpacity: 1,
             copyOpacity: galleryCopyOpacity,
           });
         };

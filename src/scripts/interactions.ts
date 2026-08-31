@@ -156,11 +156,25 @@ const initSliderWaveTransitions = () => {
       const scaleY = height / Math.max(1, stageRect.height);
       slide.querySelectorAll<HTMLImageElement>('img').forEach((image) => {
         if (!image.complete || image.naturalWidth === 0 || image.naturalHeight === 0) return;
-        const rect = image.getBoundingClientRect();
 
         if (captureMode === 'element-cover') {
+          // Use pre-transform layout geometry. getBoundingClientRect() includes
+          // the parent card's current scale/perspective and produced a bitmap
+          // with a different height from the final DOM image.
+          let layoutLeft = 0;
+          let layoutTop = 0;
+          let offsetNode: HTMLElement | null = image;
+          while (offsetNode && offsetNode !== stage) {
+            layoutLeft += offsetNode.offsetLeft;
+            layoutTop += offsetNode.offsetTop;
+            offsetNode = offsetNode.offsetParent as HTMLElement | null;
+          }
+
+          const elementWidth = image.offsetWidth;
+          const elementHeight = image.offsetHeight;
+          if (elementWidth < 1 || elementHeight < 1) return;
           const sourceAspect = image.naturalWidth / image.naturalHeight;
-          const elementAspect = rect.width / Math.max(1, rect.height);
+          const elementAspect = elementWidth / elementHeight;
           let sourceX = 0;
           let sourceY = 0;
           let sourceWidth = image.naturalWidth;
@@ -180,14 +194,15 @@ const initSliderWaveTransitions = () => {
             sourceY,
             sourceWidth,
             sourceHeight,
-            (rect.left - stageRect.left) * scaleX,
-            (rect.top - stageRect.top) * scaleY,
-            rect.width * scaleX,
-            rect.height * scaleY,
+            layoutLeft,
+            layoutTop,
+            elementWidth,
+            elementHeight,
           );
           return;
         }
 
+        const rect = image.getBoundingClientRect();
         context.drawImage(
           image,
           (rect.left - stageRect.left) * scaleX,
@@ -240,6 +255,46 @@ const initSliderWaveTransitions = () => {
       const duration = 760;
       const sliceHeight = Math.max(4, Math.round(height / 170));
 
+      const drawDisplacedSlice = (
+        buffer: HTMLCanvasElement,
+        y: number,
+        sourceHeight: number,
+        offset: number,
+        opacity: number,
+      ) => {
+        if (opacity <= 0.001) return;
+        context.globalAlpha = opacity;
+        context.drawImage(
+          buffer,
+          0,
+          y,
+          width,
+          sourceHeight,
+          offset,
+          y,
+          width,
+          sourceHeight,
+        );
+
+        // Extend only the edge pixel revealed by horizontal displacement.
+        // This prevents transparent seams without scaling the actual image.
+        if (offset > 0) {
+          context.drawImage(buffer, 0, y, 1, sourceHeight, 0, y, Math.ceil(offset), sourceHeight);
+        } else if (offset < 0) {
+          context.drawImage(
+            buffer,
+            width - 1,
+            y,
+            1,
+            sourceHeight,
+            width + offset,
+            y,
+            Math.ceil(-offset),
+            sourceHeight,
+          );
+        }
+      };
+
       const renderWave = (time: number) => {
         const linear = Math.min(1, (time - startedAt) / duration);
         const progress = linear * linear * (3 - 2 * linear);
@@ -252,24 +307,16 @@ const initSliderWaveTransitions = () => {
           const wave = Math.sin(normalizedY * Math.PI * 7 - progress * Math.PI * 5);
           const ripple = Math.sin(normalizedY * Math.PI * 17 + progress * Math.PI * 3);
           const displacement = (wave * 26 + ripple * 5) * strength;
-          const showIncoming = progress >= 0.5;
-          const buffer = showIncoming ? toBuffer : fromBuffer;
-          const offset = showIncoming ? -displacement * 0.72 : displacement;
-          const overscan = 34 * strength;
+          const waveMix = Math.max(0, Math.min(1, progress + wave * 0.085 * strength));
 
-          context.globalAlpha = 1;
-          context.drawImage(
-            buffer,
-            0,
-            y,
-            width,
-            sourceHeight,
-            offset - overscan,
-            y,
-            width + overscan * 2,
-            sourceHeight,
-          );
+          // Blend continuously through the distorted slices. The former
+          // midpoint swap replaced the complete frame at 50%, which looked
+          // like a sudden resize whenever two scenes had different content.
+          drawDisplacedSlice(fromBuffer, y, sourceHeight, displacement, 1 - waveMix);
+          drawDisplacedSlice(toBuffer, y, sourceHeight, -displacement * 0.72, waveMix);
         }
+
+        context.globalAlpha = 1;
 
         if (linear < 1) {
           activeFrame = window.requestAnimationFrame(renderWave);
@@ -313,6 +360,8 @@ const initInsideRiftSlider = () => {
   const previous = document.querySelector<HTMLButtonElement>('[data-inside-rift-previous]');
   const next = document.querySelector<HTMLButtonElement>('[data-inside-rift-next]');
   const current = document.querySelector<HTMLElement>('[data-inside-rift-current]');
+  const persistentTitle = document.querySelector<HTMLElement>('[data-inside-rift-persistent-title]');
+  const persistentBody = document.querySelector<HTMLElement>('[data-inside-rift-persistent-body]');
   let currentIndex = 0;
 
   const show = (index: number) => {
@@ -328,6 +377,13 @@ const initInsideRiftSlider = () => {
     if (current) current.textContent = String(currentIndex + 1).padStart(2, '0');
     if (previous) previous.disabled = currentIndex === 0;
     if (next) next.disabled = currentIndex === slides.length - 1;
+    const activeCaption = slides[currentIndex]?.querySelector<HTMLElement>('.inside-rift__caption');
+    if (persistentTitle) {
+      persistentTitle.textContent = activeCaption?.querySelector('h3')?.textContent?.trim() ?? '';
+    }
+    if (persistentBody) {
+      persistentBody.textContent = activeCaption?.querySelector('p')?.textContent?.trim() ?? '';
+    }
     if (previousIndex !== currentIndex) {
       window.dispatchEvent(new CustomEvent('inside-rift:change', {
         detail: { from: previousIndex, index: currentIndex },

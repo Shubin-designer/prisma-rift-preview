@@ -110,8 +110,10 @@ void main() {
     waveMix
   );
 
-  float bottomGradient = 1.0 - smoothstep(0.0, 0.48, vUv.y);
-  float gradientAlpha = bottomGradient * 0.58 * uGradientOpacity;
+  float bottomGradient = vUv.y < 0.55
+    ? mix(0.82, 0.30, vUv.y / 0.55)
+    : mix(0.30, 0.0, (vUv.y - 0.55) / 0.45);
+  float gradientAlpha = bottomGradient * uGradientOpacity;
   color = mix(color, vec3(0.0), gradientAlpha);
 
   // Reveal from the actual page colour instead of compositing a partially
@@ -1346,10 +1348,7 @@ const bootPersistentRenderer = async () => {
         rotationZ: parseNumber(style.getPropertyValue('--inside-exit-mask-rotate-z'), 0),
         opacity: shapeOpacity * backOpacity,
       },
-      gradientOpacity: parseNumber(
-        style.getPropertyValue('--inside-gallery-copy-opacity'),
-        useSeparateBack ? 1 : 0,
-      ),
+      gradientOpacity: backOpacity > 0.001 ? 1 : 0,
       copyOpacity: parseNumber(
         style.getPropertyValue('--inside-gallery-copy-opacity'),
         useSeparateBack ? 1 : 0,
