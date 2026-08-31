@@ -454,7 +454,7 @@ const responsiveMaskVariables = [
 
                 <div class="chroma-stage__ui" data-chroma-ui>
                   <div class="chromas__heading">
-                    <p data-chroma-heading-reveal>The&nbsp;four&nbsp;Chromas</p>
+                    <p data-chroma-heading-reveal data-reveal-atomic>The&nbsp;four&nbsp;Chromas</p>
                     <h2 id="chromas-title">
                       <span data-chroma-heading-reveal>Choose your</span>
                       <span data-chroma-heading-reveal>chroma</span>
@@ -1359,8 +1359,11 @@ const responsiveMaskVariables = [
           exitStagger = 0.045,
         } = options;
         const revealElements = elements.filter((element) => element instanceof HTMLElement);
+        const atomicElements = revealElements.filter((element) => element.hasAttribute('data-reveal-atomic'));
+        const splitRevealElements = revealElements.filter((element) => !element.hasAttribute('data-reveal-atomic'));
         let visible = false;
         let animation = null;
+        let split = null;
 
         if (revealElements.length === 0) {
           return { setVisible: () => {} };
@@ -1375,14 +1378,9 @@ const responsiveMaskVariables = [
         // elements visible so legacy section styles cannot hide the new lines.
         gsap.set(revealElements, { autoAlpha: 1, yPercent: 0, filter: 'none' });
 
-        const split = SplitText.create(revealElements, {
-          type: 'lines',
-          mask: 'lines',
-          linesClass: 'prisma-reveal-line',
-          autoSplit: true,
-          onSplit: (instance) => {
-            animation = gsap.fromTo(
-              instance.lines,
+        const createRevealAnimation = (lineElements) => {
+          animation = gsap.fromTo(
+              [...atomicElements, ...lineElements],
               {
                 autoAlpha: 0,
                 yPercent: startY,
@@ -1398,15 +1396,26 @@ const responsiveMaskVariables = [
                 paused: true,
               },
             );
-            // autoSplit runs again when zooming or resizing changes line
-            // wrapping. Preserve the current reveal state instead of leaving
-            // the newly-created animation paused at opacity zero.
-            if (visible) animation.progress(1);
-            return animation;
-          },
-        });
+          // autoSplit runs again when zooming or resizing changes line
+          // wrapping. Preserve the current reveal state instead of leaving
+          // the newly-created animation paused at opacity zero.
+          if (visible) animation.progress(1);
+          return animation;
+        };
 
-        const getLines = () => split.lines;
+        if (splitRevealElements.length > 0) {
+          split = SplitText.create(splitRevealElements, {
+            type: 'lines',
+            mask: 'lines',
+            linesClass: 'prisma-reveal-line',
+            autoSplit: true,
+            onSplit: (instance) => createRevealAnimation(instance.lines),
+          });
+        } else {
+          createRevealAnimation([]);
+        }
+
+        const getLines = () => [...atomicElements, ...(split?.lines ?? [])];
 
         const setVisible = (nextVisible, immediate = false) => {
           if (nextVisible === visible && !immediate) return;
@@ -3270,6 +3279,17 @@ const responsiveMaskVariables = [
             '--mastery-back-scale-y',
             String(shapeHeight / 924),
           );
+          const backScaleX = shapeWidth / 1850;
+          const backScaleY = shapeHeight / 924;
+          const backImageCoverScale = Math.max(backScaleX, backScaleY);
+          masteryShape.style.setProperty(
+            '--mastery-back-image-counter-x',
+            String(backImageCoverScale / Math.max(0.0001, backScaleX)),
+          );
+          masteryShape.style.setProperty(
+            '--mastery-back-image-counter-y',
+            String(backImageCoverScale / Math.max(0.0001, backScaleY)),
+          );
           masteryShape.style.setProperty(
             '--mastery-front-mask-rotate',
             `${frontMaskAngle.toFixed(3)}deg`,
@@ -3398,6 +3418,17 @@ const responsiveMaskVariables = [
           masteryShape.style.setProperty('--mastery-back-opacity', '1');
           masteryShape.style.setProperty('--mastery-back-scale-x', String(targetRect.width / 1850));
           masteryShape.style.setProperty('--mastery-back-scale-y', String(targetRect.height / 924));
+          const backScaleX = targetRect.width / 1850;
+          const backScaleY = targetRect.height / 924;
+          const backImageCoverScale = Math.max(backScaleX, backScaleY);
+          masteryShape.style.setProperty(
+            '--mastery-back-image-counter-x',
+            String(backImageCoverScale / Math.max(0.0001, backScaleX)),
+          );
+          masteryShape.style.setProperty(
+            '--mastery-back-image-counter-y',
+            String(backImageCoverScale / Math.max(0.0001, backScaleY)),
+          );
           masteryShape.style.setProperty('--mastery-front-mask-rotate', '90deg');
           masteryShape.style.setProperty('--mastery-back-mask-rotate', '0deg');
           masteryShape.style.setProperty('--mastery-front-content-scale-x', '1');
@@ -3558,28 +3589,33 @@ const responsiveMaskVariables = [
           textReveal.setVisible(visualProgress >= 0.03 && visualProgress < 0.9);
 
           if (faqContent) {
+            const faqSceneTravel = faqTravel * smoothTextProgress(
+              clampTextProgress(progress / 0.7),
+            );
+
             if (faqScene) {
               faqScene.style.setProperty(
                 '--faq-scroll-y',
-                `${(-faqTravel * smoothTextProgress(clampTextProgress(progress / 0.7))).toFixed(2)}px`,
+                `${(-faqSceneTravel).toFixed(2)}px`,
               );
             }
 
             const supportReveal = smoothTextProgress(
               clampTextProgress((visualProgress - 0.08) / 0.24),
             );
+            const faqItemStagger = faqItems.length > 1
+              ? 0.36 / (faqItems.length - 1)
+              : 0;
 
             if (faqSupport) {
               gsap.set(faqSupport, {
                 autoAlpha: supportReveal,
-                y: 28 * (1 - supportReveal),
+                // The accordion travels through the pinned FAQ viewport, but
+                // the support prompt stays anchored and fades with the stage.
+                y: faqSceneTravel + 28 * (1 - supportReveal),
                 filter: 'none',
               });
             }
-
-            const faqItemStagger = faqItems.length > 1
-              ? 0.36 / (faqItems.length - 1)
-              : 0;
 
             faqItems.forEach((item, index) => {
               const itemReveal = smoothTextProgress(

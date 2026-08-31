@@ -2538,8 +2538,8 @@ html[data-renderer="webgl"] .brand-set--webgl {
 .inside-rift__mask-anchor {
   position: absolute;
   top: var(--inside-mask-top, 145px);
-  right: 35px;
-  left: 35px;
+  right: 32px;
+  left: 32px;
   width: auto;
   height: calc(var(--first-screen-height) - var(--inside-mask-top, 145px) - 30px);
   pointer-events: none;
@@ -2761,7 +2761,7 @@ html[data-renderer="webgl"] .brand-set--webgl {
 
 .webgl-gallery-copy__inner {
   position: absolute;
-  right: 64px;
+  right: auto;
   bottom: 64px;
   left: 64px;
   width: min(680px, calc(100% - 128px));
@@ -2816,7 +2816,20 @@ html[data-renderer="webgl"] .brand-set--webgl {
   max-width: none;
   object-fit: cover;
   object-position: center;
+  transform: scale(
+    var(--mastery-back-image-counter-x, 1),
+    var(--mastery-back-image-counter-y, 1)
+  );
+  transform-origin: center;
   user-select: none;
+}
+
+.mastery-shape__back-canvas > .chroma-wave-canvas {
+  transform: scale(
+    var(--mastery-back-image-counter-x, 1),
+    var(--mastery-back-image-counter-y, 1)
+  );
+  transform-origin: center;
 }
 
 .inside-rift__slide::after {
@@ -2857,7 +2870,7 @@ html[data-renderer="css-fallback"] .inside-rift__persistent-shade {
 .inside-rift__persistent-caption {
   position: absolute;
   z-index: 4;
-  right: 64px;
+  right: auto;
   bottom: 64px;
   left: 64px;
   width: min(680px, calc(100% - 128px));
@@ -3603,6 +3616,14 @@ html[data-renderer="css-fallback"] .inside-rift__persistent-caption {
 
 .chromas__heading h2 span {
   padding-right: 0.55em;
+}
+
+.chromas__heading > p,
+.chromas__heading > p .prisma-reveal-line-mask,
+.chromas__heading > p .prisma-reveal-line {
+  width: max-content !important;
+  min-width: max-content;
+  white-space: nowrap !important;
 }
 
 .faq h2 > span {
