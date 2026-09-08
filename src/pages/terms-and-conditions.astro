@@ -1,0 +1,251 @@
+---
+import '../styles/global.css';
+import { siteConfig } from '../config/site';
+import footerDesktopMaskUrl from '../../footer-desktop.svg?url';
+import footerTabletMaskUrl from '../../footer-tablet.svg?url';
+import footerMobileMaskUrl from '../../footer-mobile.svg?url';
+
+const canonicalUrl = new URL('/terms-and-conditions/', Astro.site ?? new URL('https://prismarift.com'));
+const currentYear = new Date().getFullYear();
+const playUrl = '/play';
+const footerMaskVariables = [
+  `--footer-mask-desktop:url("${footerDesktopMaskUrl}")`,
+  `--footer-mask-tablet:url("${footerTabletMaskUrl}")`,
+  `--footer-mask-mobile:url("${footerMobileMaskUrl}")`,
+].join(';');
+---
+
+<!doctype html>
+<html lang={siteConfig.language} data-renderer="webgl" style={footerMaskVariables}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Terms and Conditions — {siteConfig.name}</title>
+    <meta name="description" content={`Terms and Conditions for ${siteConfig.name}.`} />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#f5f5f5" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="header-left">
+      <button
+        class="menu-button"
+        type="button"
+        aria-label="Open menu"
+        aria-controls="site-menu"
+        aria-expanded="false"
+        data-menu-toggle
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <a class="site-brand terms-page__home-link" href="/" data-site-brand aria-label="Prisma Rift home">
+        <span class="brand-set brand-set--webgl">
+          <img class="brand-full" src="/images/brand/logo-webgl.svg" alt="" width="178" height="12" />
+        </span>
+      </a>
+    </div>
+
+    <a class="corner-cta" href={playUrl}><span>Play now</span></a>
+
+    <a class="hero-brand terms-page__home-link" href="/" aria-label="Prisma Rift home">
+      <span class="brand-set brand-set--webgl">
+        <img class="brand-full" src="/images/brand/logo-webgl.svg" alt="" width="178" height="12" />
+        <img class="brand-wordmark" src="/images/brand/wordmark-webgl.svg" alt="" width="152" height="12" />
+        <img class="brand-mark" src="/images/brand/mark-webgl.svg" alt="" width="21" height="12" />
+      </span>
+    </a>
+
+    <div class="site-menu-overlay" aria-hidden="true" data-menu-overlay></div>
+    <aside
+      id="site-menu"
+      class="site-menu"
+      aria-label="Site navigation"
+      aria-hidden="true"
+      data-site-menu
+    >
+      <nav class="site-menu__nav" aria-label="Main navigation">
+        <a href="/#game">How it plays</a>
+        <a href="/#chromas">The four Chromas</a>
+        <a href="/#game-modes">Master the Rift</a>
+        <a href="/#discover-aethra">Discover Aethra</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/#arsenal">Build your Arsenal</a>
+      </nav>
+      <a class="site-menu__play" href={playUrl}><span>Play now</span></a>
+    </aside>
+
+    <div class="site-shell" data-site-shell>
+      <div class="site-stage" data-site-stage>
+        <main id="main-content" class="terms-page">
+          <div class="terms-page__inner">
+            <p class="terms-page__eyebrow">Legal</p>
+            <h1>Terms and Conditions</h1>
+
+            <article class="terms-page__body" aria-label="Terms and Conditions content">
+              <p>Terms and Conditions content will be added here.</p>
+            </article>
+          </div>
+        </main>
+
+        <footer id="join" class="site-footer">
+          <div class="site-footer__panel" aria-hidden="true"></div>
+
+          <div class="site-footer__cta">
+            <h2>The spectrum <span class="text-nowrap">is&nbsp;waiting</span></h2>
+            <p>Choose your Chroma. Win the Rift. Shape what Aethra becomes.</p>
+            <a href={playUrl}><span>Join now</span></a>
+          </div>
+
+          <nav class="site-footer__nav" aria-label="Legal and support links">
+            <span aria-disabled="true">Privacy policy</span>
+            <span aria-disabled="true">Cookie policy</span>
+            <a href="/terms-and-conditions/" aria-current="page">Terms and conditions</a>
+            <a href="/#faq-title">FAQ</a>
+            <a id="support" href={`mailto:${siteConfig.email}`}>Support</a>
+          </nav>
+
+          <div class="site-footer__legal">
+            <p>For business inquiries contact: <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></p>
+            <p>Our Website is owned and operated by: NUOPLAYM LIMITED, company number 15858142, registered address 7 Bell Yard, London, England, WC2A 2JR © Copyright {currentYear} Guardians of Chain</p>
+            <p>NUOPLAYM LIMITED is entitled to provide its products and services within United Kingdom.</p>
+            <p>Within EEA our products and services distributed by: NEONVERSE OÜ, company number 17108776, registered address at Harju maakond, Tallinn, Haabersti linnaosa, Paldiski mnt 199a, 13517</p>
+            <img src="/images/payment-methods.png" alt="Supported payment methods" width="502" height="40" loading="lazy" decoding="async" />
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const applyDesktopStageScale = () => {
+          if (window.matchMedia('(max-width: 1024px)').matches) return;
+          const stage = document.querySelector('[data-site-stage]');
+          if (!(stage instanceof HTMLElement)) return;
+
+          const scale = document.documentElement.clientWidth / 1920;
+          const viewportHeight = window.innerHeight / scale;
+          document.documentElement.style.setProperty('--site-scale', String(scale));
+          stage.style.setProperty('--site-scale', String(scale));
+          stage.style.setProperty('--first-screen-height', `${viewportHeight}px`);
+        };
+
+        applyDesktopStageScale();
+        window.addEventListener('resize', applyDesktopStageScale, { passive: true });
+        const viewportObserver = new ResizeObserver(applyDesktopStageScale);
+        viewportObserver.observe(document.documentElement);
+      })();
+    </script>
+
+    <script>
+      import '../scripts/interactions';
+    </script>
+  </body>
+</html>
+
+<style>
+  .terms-page {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 1920px;
+    min-height: var(--first-screen-height);
+    padding: 196px 160px 140px;
+    background: #f5f5f5;
+    color: #222;
+  }
+
+  .terms-page__home-link {
+    pointer-events: auto;
+  }
+
+  .terms-page__inner {
+    width: 100%;
+  }
+
+  .terms-page__eyebrow {
+    margin: 0 0 16px;
+    color: #ff467a;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 19px;
+    text-transform: uppercase;
+  }
+
+  .terms-page h1 {
+    max-width: 1320px;
+    margin: 0;
+    color: #222;
+    font-family: "Milford Condensed", sans-serif;
+    font-size: 96px;
+    font-style: italic;
+    font-weight: 600;
+    line-height: 0.96;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .terms-page__body {
+    width: min(1120px, 100%);
+    min-height: 520px;
+    margin-top: 72px;
+    color: #222;
+    font-size: 20px;
+    line-height: 1.55;
+  }
+
+  .terms-page__body p {
+    margin: 0;
+    color: rgb(34 34 34 / 56%);
+  }
+
+  @media (max-width: 1024px) {
+    .terms-page {
+      width: 100%;
+      min-height: 100svh;
+      padding: 180px 40px 104px;
+    }
+
+    .terms-page h1 {
+      max-width: 760px;
+      font-size: 64px;
+      line-height: 64px;
+    }
+
+    .terms-page__body {
+      min-height: 440px;
+      margin-top: 56px;
+      font-size: 18px;
+    }
+  }
+
+  @media (max-width: 599px) {
+    .terms-page {
+      padding: 132px 20px 80px;
+    }
+
+    .terms-page__eyebrow {
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 17px;
+    }
+
+    .terms-page h1 {
+      max-width: 340px;
+      font-size: 44px;
+      line-height: 48px;
+    }
+
+    .terms-page__body {
+      min-height: 360px;
+      margin-top: 40px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+  }
+</style>
