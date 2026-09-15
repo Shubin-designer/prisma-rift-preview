@@ -26,7 +26,7 @@ export const GET: APIRoute = ({ site }) => {
 
 ## Contact
 
-- Email: info@guardiansofchain.com
+- Email: contact@prismarift.example
 `;
 
   return new Response(text, {

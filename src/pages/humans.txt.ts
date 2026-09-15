@@ -5,9 +5,9 @@ export const prerender = true;
 export const GET: APIRoute = () => new Response(`# Prisma Rift
 
 Project: Prisma Rift
-Publisher: Guardians of Chain
-Owner and operator: NUOPLAYM LIMITED
-Contact: info@guardiansofchain.com
+Publisher: Prisma Rift Studio
+Owner and operator: PRISMA RIFT DEMO LIMITED
+Contact: contact@prismarift.example
 
 Technology: Astro, GSAP, Lenis
 Language: English
